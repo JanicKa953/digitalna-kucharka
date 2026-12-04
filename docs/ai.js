@@ -60,9 +60,10 @@ function friendly(e, signal) {
   const m = String(e && e.message || '');
   if (!navigator.onLine || (isAIError(e) && e.code === 'fetch-error' && !/\b[45]\d\d\b/.test(m))) return new Error('Sken potrebuje internet. Skontroluj pripojenie a skús znova.');
   if (isAIError(e) && e.code === 'api-not-enabled' || /SERVICE_DISABLED|has not been used|firebasevertexai|generativelanguage/i.test(m) && /403|disabled|enable/i.test(m)) return new Error('AI sken ešte nie je zapnutý vo Firebase (AI Logic). Pozri návod, krok 4.');
+  if (/genai config not found|FAILED_PRECONDITION/i.test(m)) return new Error('AI sken vo Firebase ešte nie je dokončený (AI Logic → Get started). Pozri návod, krok 4.');
   if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(m)) return new Error('Dnešný bezplatný limit skenov je minutý alebo je ich priveľa naraz. Skús to o chvíľu.');
   if (/\b50[03]\b|overloaded|UNAVAILABLE/i.test(m)) return new Error('AI je teraz preťažená. Skús to o chvíľu.');
   if (/\b404\b/.test(m)) return new Error('AI model už nie je dostupný. Daj mi vedieť, vymením ho.');
   console.warn(e);
-  return new Error('Sken sa nepodaril. Skús to znova alebo recept napíš ručne.');
+  return new Error('Sken sa nepodaril (' + (m.slice(0, 120) || 'neznáma chyba') + '). Skús to znova alebo recept napíš ručne.');
 }
