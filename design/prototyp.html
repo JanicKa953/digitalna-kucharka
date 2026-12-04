@@ -118,7 +118,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .catline{display:flex;align-items:center;gap:6px 16px;font-weight:600;color:var(--ink-2);font-size:15px;flex-wrap:wrap}
 .catline>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .catline svg.i{width:18px;height:18px}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .actions .btn:not(.cookgo){padding:0 8px;font-size:15px;gap:6px}
 .actions .btn:not(.cookgo) svg.i{width:19px;height:19px}
 .actions .btn.cookgo{grid-column:1/-1}
@@ -131,7 +131,10 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .stepper button:hover{background:var(--line)}
 .stepper output{min-width:80px;text-align:center;white-space:nowrap}
 .ing{list-style:none;margin:0;padding:0}
-.ing li{display:grid;grid-template-columns:26px minmax(80px,max-content) 1fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ing li{display:grid;grid-template-columns:26px minmax(80px,max-content) 1fr 44px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.addi{width:44px;height:44px;border:0;border-radius:999px;background:none;display:grid;place-items:center;color:var(--ink-2)}
+.addi:hover{background:var(--surf);color:var(--ink)}
+.addi[aria-pressed=true]{background:var(--pink);color:#111}
 .ing input{width:21px;height:21px;accent-color:var(--acc);margin:0}
 .ing .q{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ing li.done .n,.ing li.done .q{color:var(--ink-2);text-decoration:line-through}
@@ -291,6 +294,8 @@ play:'<path d="M7 4.5v15l12-7.5z"/>',
 alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4.5M12 17.5v.5"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
 sheet:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+cartplus:'<path d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M13 3.5v5M10.5 6h5"/>',
 list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'};
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const gl=c=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${G[c]}</svg>`;
@@ -343,10 +348,10 @@ ${list.length?`<ul class="rows">${list.map(r=>`<li><a class="row" href="#recept-
 function recipeView(r){const s=st.serv[r.id]||r.s,done=st.done[r.id]||{};
 return `<article class="detail"><div class="hero c-${r.c}">${cover(r.c)}<button class="ph" id="photoBtn">${ic('camera')}Pridať fotku</button>${desk()?'':`<a class="iconbtn back" href="#recepty" aria-label="Späť na recepty">${ic('back')}</a>`}</div>
 <div class="dhead"><h1>${esc(r.t)}</h1><span class="catline"><span>${gl(r.c)}${CN[r.c]}</span><span>${ic('clock')}<span class="num">${r.min} min</span></span></span>
-<div class="actions"><button class="btn pri cookgo" id="cookBtn">${ic('play')}Začať variť</button><button class="btn favbtn" id="favBtn" aria-pressed="${!!r.fav}">${ic('heart')}${r.fav?'Obľúbený':'Obľúbiť'}</button><button class="btn" id="shopBtn">${ic('cart')}Do nákupu</button><button class="btn" id="editBtn">${ic('pen')}Upraviť</button></div></div>
+<div class="actions"><button class="btn pri cookgo" id="cookBtn">${ic('play')}Začať variť</button><button class="btn favbtn" id="favBtn" aria-pressed="${!!r.fav}">${ic('heart')}${r.fav?'Obľúbený':'Obľúbiť'}</button><button class="btn" id="editBtn">${ic('pen')}Upraviť</button></div></div>
 <div class="dbody"><section><h2>Suroviny<span class="stepper" role="group" aria-label="Počet porcií"><button id="sMinus" aria-label="Menej porcií">${ic('minus')}</button><output class="num" id="sOut">${s} ${portions(s)}</output><button id="sPlus" aria-label="Viac porcií">${ic('plus')}</button></span></h2>
-<ul class="ing">${r.ing.map((i,k)=>`<li class="${done[k]?'done':''}"><input type="checkbox" id="i${k}" data-k="${k}" ${done[k]?'checked':''} aria-label="Mám ${esc(i[2])}"><label class="q" for="i${k}">${qty(r,i)}</label><label class="n" for="i${k}">${esc(i[2])}</label></li>`).join('')}</ul>
-${s!==r.s?`<p class="hint">Pôvodný recept je na ${r.s} ${portions(r.s)}. Množstvá sú prepočítané.</p>`:''}</section>
+<ul class="ing">${r.ing.map((i,k)=>`<li class="${done[k]?'done':''}"><input type="checkbox" id="i${k}" data-k="${k}" ${done[k]?'checked':''} aria-label="Mám ${esc(i[2])}"><label class="q" for="i${k}">${qty(r,i)}</label><label class="n" for="i${k}">${esc(i[2])}</label>${(()=>{const on=shop.some(x=>x.n===i[2]&&x.from===r.t);return `<button class="addi" data-k="${k}" aria-pressed="${on}" aria-label="${on?'Odobrať z nákupu':'Pridať do nákupu'}: ${esc(i[2])}">${ic(on?'check':'cartplus')}</button>`})()}</li>`).join('')}</ul>
+<p class="hint">Košíkom pridáš surovinu do nákupného zoznamu. Zaškrtni, čo už doma máš.</p>${s!==r.s?`<p class="hint">Pôvodný recept je na ${r.s} ${portions(r.s)}. Množstvá sú prepočítané.</p>`:''}</section>
 <section><h2>Postup</h2><ol class="steps">${r.st.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></section></div></article>`}
 
 function addView(){return `<div class="pad"><div class="listhead"><h1>Pridať recept</h1></div>
@@ -368,7 +373,7 @@ const SCAN={t:'Cesnaková polievka',c:'obed',s:4,min:30,ingText:'1 l zeleninový
 
 function shopView(){const g={};shop.forEach((x,k)=>{(g[x.from||'Pridané ručne']??=[]).push([x,k])});const left=shop.filter(x=>!x.d).length;
 return `<div class="pad"><div class="listhead"><h1>Nákupný zoznam</h1><span class="count num">${pl(left,'zostáva','zostávajú','zostáva')} ${left}</span></div>
-<div class="sync ${st.sync}"><span class="dot"></span>${ic('sheet')}<span>${st.sync==='ok'?'Uložené v Google Sheets, hárok Nákup':'Bez pripojenia. Zmeny sa odošlú do Google Sheets, keď budeš online.'}</span><button class="btn" id="syncBtn" style="min-height:40px">Otvoriť</button></div>
+<div class="sync ${st.sync}"><span class="dot"></span>${ic('sheet')}<span>${st.sync==='ok'?'Ukladá sa do vašej tabuľky v Google Sheets':'Bez pripojenia. Zmeny sa odošlú do Google Sheets, keď budeš online.'}</span><a class="btn" id="syncBtn" href="https://docs.google.com/spreadsheets/d/1CJ47mYPJ7H_Ax7267PTai_s7OsFSuGPE/edit?gid=1085018040#gid=1085018040" target="_blank" rel="noopener" style="min-height:40px">Otvoriť</a></div>
 ${Object.entries(g).map(([h,items])=>`<h2 class="grouph">${esc(h)}</h2><ul class="shop">${items.map(([x,k])=>`<li class="${x.d?'done':''}"><input type="checkbox" data-s="${k}" id="s${k}" ${x.d?'checked':''}><label class="t" for="s${k}">${esc(x.n)}</label><span class="q">${esc(x.q)}</span></li>`).join('')}</ul>`).join('')}
 <form id="addItem" class="search" style="margin-top:8px">${ic('plus')}<input id="newItem" placeholder="Pridať položku" autocomplete="off" aria-label="Pridať položku"></form>
 <p class="hint">V návrhu ukážka. V aplikácii sa zoznam zapisuje do vašej tabuľky Google Sheets.</p></div>`}
@@ -391,7 +396,7 @@ if(r&&$('#favBtn')){
  const set=n=>{st.serv[r.id]=Math.max(1,Math.min(99,n));render()};
  $('#sMinus').onclick=()=>set((st.serv[r.id]||r.s)-1);$('#sPlus').onclick=()=>set((st.serv[r.id]||r.s)+1);
  document.querySelectorAll('.ing input').forEach(i=>i.onchange=()=>{(st.done[r.id]??={})[i.dataset.k]=i.checked;render()});
- $('#shopBtn').onclick=()=>{const have=st.done[r.id]||{};const add=r.ing.filter((i,k)=>i[0]!=null&&!have[k]&&!shop.some(x=>x.n===i[2]&&x.from===r.t));add.forEach(i=>shop.push({n:i[2],q:qty(r,i),from:r.t,d:false}));toast(add.length?`${add.length} ${pl(add.length,'surovina pridaná','suroviny pridané','surovín pridaných')} do nákupu`:'Všetko už máš alebo je v nákupe')};
+ document.querySelectorAll('.addi').forEach(b=>b.onclick=()=>{const i=r.ing[b.dataset.k];const ix=shop.findIndex(x=>x.n===i[2]&&x.from===r.t);if(ix>=0){shop.splice(ix,1);toast(`${i[2]} odobraté z nákupu`)}else{shop.push({n:i[2],q:qty(r,i),from:r.t,d:false});toast(`${i[2]} pridané do nákupu`)}render()});
  $('#editBtn').onclick=()=>{st.form={id:r.id,t:r.t,c:r.c,s:r.s,min:r.min,ingText:r.ing.map(i=>i[0]==null?i[2]:`${String(+i[0].toFixed(2)).replace('.',',')} ${i[1]} ${i[2]}`).join('\n'),stText:r.st.join('\n')};st.scanned=false;st.view='form';render()};
  $('#cookBtn').onclick=()=>openCook(r);
  $('#photoBtn').onclick=()=>toast('V aplikácii sa tu otvorí fotoaparát alebo galéria')}
@@ -408,7 +413,7 @@ const rf=$('#rf');if(rf)rf.onsubmit=e=>{e.preventDefault();const pk=document.que
 document.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>{shop[i.dataset.s].d=i.checked;render()});
 const ai=$('#addItem');if(ai)ai.onsubmit=e=>{e.preventDefault();const v=$('#newItem').value.trim();if(v){shop.push({n:v,q:'',from:'',d:false});render();$('#newItem').focus()}};
 const db=$('#delBtn');if(db)db.onclick=()=>{if(!db.dataset.armed){db.dataset.armed=1;db.lastChild.textContent='Naozaj zmazať? Ťukni znova';return}const id=st.form.id;R=R.filter(x=>x.id!==id);st.form=null;st.id=null;location.hash='recepty';toast('Recept zmazaný')};
-const sb=$('#syncBtn');if(sb)sb.onclick=()=>toast('V aplikácii sa tu otvorí tabuľka Nákup v Google Sheets')}
+}
 
 function scan(img){st.img=img;st.view='scan';render();setTimeout(()=>{st.form=SCAN;st.scanned=true;st.view='form';render()},1800)}
 
