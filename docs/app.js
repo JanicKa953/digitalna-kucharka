@@ -84,6 +84,9 @@ let R = [], shop = [], settings = { apiKey: '' };
 const cloud = { on: sync.enabled(), user: null, ready: false, shared: {}, synced: new Map(), shopJson: '[]', merging: false };
 const st = { view: 'recepty', id: null, cat: null, q: '', serv: {}, done: {}, cookIx: 0, form: null, scanned: false, img: null };
 const byId = id => R.find(r => r.id === id);
+const VERSION = '2026-12-04.5';
+addEventListener('error', e => toast('Chyba appky: ' + (e.message || 'neznáma'), null, 9000));
+addEventListener('unhandledrejection', e => toast('Chyba appky: ' + (e.reason && e.reason.message || e.reason || 'neznáma'), null, 9000));
 const desk = () => matchMedia('(min-width:960px)').matches;
 const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const portions = n => pl(n, 'porcia', 'porcie', 'porcií');
@@ -94,12 +97,12 @@ const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').repla
 const newId = t => slug(t) + '-' + Date.now().toString(36);
 
 /* ---------- hlásenia ---------- */
-function toast(t, undo) {
+function toast(t, undo, ms) {
   const e = $('#toast');
   e.innerHTML = ic('check') + `<span>${esc(t)}</span>` + (undo ? '<button class="undo">Späť</button>' : '');
   e.classList.add('on'); e.classList.toggle('act', !!undo);
   if (undo) e.querySelector('.undo').onclick = () => { undo(); e.classList.remove('on', 'act'); };
-  clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on', 'act'), undo ? 4500 : 2800);
+  clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on', 'act'), ms || (undo ? 4500 : 2800));
 }
 
 /* ---------- fotky ---------- */
@@ -229,7 +232,7 @@ ${cloudSection()}
 <p class="row-btns"><button class="btn" id="exportBtn">${ic('download')}Uložiť zálohu</button><button class="btn" id="importBtn">${ic('upload')}Načítať zálohu</button></p></section>
 <section class="set"><h2>Ukážkové recepty</h2><p class="hint">Pridá 9 ukážkových receptov, ktoré môžeš neskôr zmazať.</p><p><button class="btn" id="loadSamples">Načítať ukážkové recepty</button></p></section>
 <section class="set"><h2>Vymazať všetko</h2><p class="hint">${cloud.user ? 'Zmaže všetky recepty a nákupný zoznam v spoločnej zbierke, teda aj u druhej osoby.' : 'Zmaže všetky recepty a nákupný zoznam v tomto zariadení.'}</p><p><button class="btn del" id="wipeBtn">${ic('trash')}<span>Vymazať všetky recepty</span></button></p></section>
-<p class="hint" style="margin-top:14px">Digitálna kuchárka · ${R.length} ${pl(R.length, 'recept', 'recepty', 'receptov')}${cloud.user ? ' v spoločnej zbierke' : ' v tomto zariadení'}</p></div>`;
+<p class="hint" style="margin-top:14px">Digitálna kuchárka · verzia ${VERSION} · ${R.length} ${pl(R.length, 'recept', 'recepty', 'receptov')}${cloud.user ? ' v spoločnej zbierke' : ' v tomto zariadení'}</p></div>`;
 }
 
 function render() {
@@ -363,9 +366,10 @@ async function loadSamples() {
 let scanAbort = null;
 async function startScan(camera) {
   if (!cloud.on) { toast('AI sken funguje po zapnutí spoločnej zbierky'); return; }
-  const f = await pickImage(camera); if (!f) return;
+  const f = await pickImage(camera); if (!f) { toast('Žiadna fotka nebola vybraná'); return; }
+  toast('Fotka prijatá, pripravujem ju…');
   let img;
-  try { img = await readImage(f, 1600, .85); } catch (e) { toast(e.message); return; }
+  try { img = await readImage(f, 1600, .85); } catch (e) { toast('Fotku sa nepodarilo načítať (' + (f.type || 'neznámy formát') + ')'); return; }
   st.img = img; st.view = 'scan'; render(); scrollTop();
   scanAbort = new AbortController();
   try {
@@ -377,7 +381,7 @@ async function startScan(camera) {
   } catch (e) {
     if (e.name === 'AbortError' || st.view !== 'scan') return;
     st.view = 'pridat'; render();
-    toast(e.message || 'Sken sa nepodaril. Skús to znova alebo recept napíš ručne.');
+    toast(e.message || 'Sken sa nepodaril. Skús to znova alebo recept napíš ručne.', null, 9000);
   }
 }
 
