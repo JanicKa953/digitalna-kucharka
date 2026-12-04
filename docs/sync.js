@@ -1,7 +1,7 @@
 // Spoločná zbierka: Firebase Auth (e-mail + heslo) a Firestore s offline vyrovnávacou pamäťou.
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
-let fb, auth, fs, unsub = [];
+let fb, app, auth, fs, ai, unsub = [];
 const emu = location.hostname === 'localhost' && new URLSearchParams(location.search).has('emu');
 export const enabled = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 
@@ -11,7 +11,7 @@ const fromDoc = d => ({ ...d, ing: (d.ing || []).map(i => Array.isArray(i) ? i :
 
 export async function init({ onUser, onRecipes, onShop, onShared, onError }) {
   fb = await import('./vendor/firebase.js');
-  const app = fb.initializeApp(FIREBASE_CONFIG);
+  app = fb.initializeApp(FIREBASE_CONFIG);
   auth = fb.initializeAuth(app, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] });
   let localCache;
   try { localCache = fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }); } catch { }
@@ -33,3 +33,9 @@ export const putRecipe = r => fb.setDoc(fb.doc(fs, 'recipes', r.id), toDoc(r));
 export const delRecipe = id => fb.deleteDoc(fb.doc(fs, 'recipes', id));
 export const putShop = items => fb.setDoc(fb.doc(fs, 'lists', 'shop'), { items });
 export const putShared = o => fb.setDoc(fb.doc(fs, 'lists', 'settings'), o, { merge: true });
+// AI sken cez Gemini (Firebase AI Logic, Gemini Developer API).
+export function gemini(params) {
+  ai ??= fb.getAI(app, { backend: new fb.GoogleAIBackend() });
+  return fb.getGenerativeModel(ai, params);
+}
+export const isAIError = e => fb && e instanceof fb.AIError;

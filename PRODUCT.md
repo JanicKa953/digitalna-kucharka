@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: installable PWA in plain HTML/CSS/JS with no build step, served from `/docs` on GitHub Pages (public repo). One responsive codebase for iPhone and Mac, installable without app stores. Shared collection (Janka, 2026-12-04: "Chceme mať spoločnú zbierku receptov"): Firebase Auth (email + password, accounts created by Janka in the console) and Firestore with offline cache; config in `docs/firebase-config.js`, access limited by Firestore rules to the two emails. Without that config the app keeps data in IndexedDB on the device. AI scan: Claude API called from the browser with the users' own Anthropic key, shared through the collection.
+delegated: installable PWA in plain HTML/CSS/JS with no build step, served from `/docs` on GitHub Pages (public repo). One responsive codebase for iPhone and Mac, installable without app stores. Shared collection (Janka, 2026-12-04: "Chceme mať spoločnú zbierku receptov"): Firebase Auth (email + password, accounts created by Janka in the console) and Firestore with offline cache; config in `docs/firebase-config.js`, access limited by Firestore rules to the two emails. Without that config the app keeps data in IndexedDB on the device. AI scan (switched 2026-12-04 at Janka's request): Gemini `gemini-3.8-flash` via Firebase AI Logic (Gemini Developer API, Spark plan), no key needed.
 
 ## Users
 
