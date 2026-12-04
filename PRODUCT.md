@@ -35,9 +35,9 @@ A personal cookbook for two, not a recipe discovery site: no feed, no ads, no pu
 - Add a recipe by AI scan from a photo/image: user takes or uploads a photo, AI extracts title, ingredients and steps, user reviews and corrects before saving.
 - Portion scaling: change the number of servings and ingredient quantities recalculate.
 - Favourites.
-- Shopping list: add individual ingredients (one at a time, not the whole recipe) to a shopping list stored in Google Sheets: https://docs.google.com/spreadsheets/d/1CJ47mYPJ7H_Ax7267PTai_s7OsFSuGPE/edit?gid=1085018040#gid=1085018040
+- Shopping list inside the app (no Google Sheets, Janka removed it 2026-12-04): add individual ingredients one at a time from a recipe or type items by hand; checking an item removes it from the list; a button empties the whole list.
 - UI language: Slovak.
-- Open decisions: how the two users share data (sync backend), which AI service performs the scan, whether the Google Sheet is the only shopping-list store or a sync target.
+- Open decisions: how the two users share data (sync backend), which AI service performs the scan.
 
 ## Brand Commitments
 

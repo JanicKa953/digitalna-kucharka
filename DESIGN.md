@@ -200,7 +200,7 @@ A white ground with blush-tinted neutrals, black for action and pastel pink for 
 ### Secondary
 - **Pastel Pink** (`pink`): selection and filtering: selected meal pills, the current sidebar row and meal filter, the scan option icon tile, text selection. Text on pink is always `#111111`. Primary-button hover mixes 18% pink into the accent.
 - **Heart Pink** (`heart`): the favourite heart on tiles and the favourite toggle, the brand mark, and the scan sweep line. Same as pastel pink in dark.
-- **Sync Green** (`ok`): only the "saved to Google Sheets" status dot.
+- **Sync Green** (`ok`): reserved token, currently unused (the shopping list lives in the app, with no external sync status).
 - **Check Amber** (`amber`, `amber-soft`): reserved for uncertainty. Fields the AI scan was unsure of get an amber border on an amber wash with an amber flag line; the offline sync dot turns amber; the AI note icon is amber.
 - **Delete Red** (`danger`): destructive actions only, currently "Zmazať recept" on the edit form. Red ink on no fill at rest (`#ff8a7a` in dark); armed, it fills with `danger-fill` (`#c4321f` in dark) and white text.
 

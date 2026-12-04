@@ -202,16 +202,15 @@ form.rf{display:grid;gap:16px;margin-top:8px}
 .srcph svg.i{width:28px;height:28px}
 
 /* shopping */
-.sync{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:var(--r);background:var(--surf);font-size:14.5px;margin:0 0 16px}
-.sync .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
-.sync.err .dot{background:var(--amber)}
-.sync span{flex:1}
-.sync .btn{background:var(--bg)}
 .shop{list-style:none;margin:0 0 20px;padding:0}
-.shop li{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.shop li.gone{opacity:0;transform:translateX(16px)}
+.shop li{transition:opacity .2s,transform .2s;display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .shop input{width:21px;height:21px;accent-color:var(--acc);margin:0}
 .shop .q{color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.shop li.done .t,.shop li.done .q{text-decoration:line-through;color:var(--ink-2)}
+.clearbtn{background:none;color:var(--ink-2);padding:0 4px;min-height:40px;font-size:15px}
+.clearbtn[data-armed]{background:var(--danger-fill);color:#fff;padding:0 16px}
+.toast .undo{border:0;background:none;color:var(--pink);font-weight:700;padding:4px 2px;margin-left:4px}
+.toast.on.act{pointer-events:auto}
 .grouph{font-size:13.5px;color:var(--ink-2);font-weight:600;margin:18px 0 2px;letter-spacing:0}
 .detail-pane{display:none}
 
@@ -293,6 +292,7 @@ close:'<path d="M6 6l12 12M18 6L6 18"/>',
 play:'<path d="M7 4.5v15l12-7.5z"/>',
 alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4.5M12 17.5v.5"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
+trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
 sheet:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16M10 3v18"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 cartplus:'<path d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M13 3.5v5M10.5 6h5"/>',
@@ -312,8 +312,8 @@ let R=[
 {id:'tvarohova-natierka',t:'Tvarohová nátierka s reďkovkou',c:'svacina',min:10,s:2,ing:[[250,'g','tvaroh'],[2,'PL','kyslá smotana'],[6,'ks','reďkovky'],[1,'PL','pažítka']],st:['Tvaroh vymiešaj so smotanou dohladka.','Reďkovky nastrúhaj a pažítku nasekaj.','Všetko premiešaj, osoľ a natieraj na chlieb.']},
 {id:'mramorova-babovka',t:'Mramorová bábovka',c:'pecenie',min:70,s:12,fav:true,ing:[[250,'g','hladká múka'],[200,'g','cukor'],[4,'ks','vajcia'],[200,'ml','mlieko'],[150,'ml','olej'],[2,'PL','kakao'],[1,'bal.','prášok do pečiva']],st:['Rúru predhrej na 170 °C a formu vymasti.','Vajcia vyšľahaj s cukrom do peny.','Vmiešaj olej, mlieko a múku s práškom do pečiva.','Tretinu cesta zmiešaj s kakaom.','Do formy striedaj svetlé a tmavé cesto a vidličkou ich jemne premiešaj.','Peč 50 minút, hotovosť skontroluj špajdlou.']},
 {id:'linecke',t:'Linecké koláčiky',c:'pecenie',min:50,s:30,ing:[[300,'g','hladká múka'],[200,'g','maslo'],[100,'g','práškový cukor'],[2,'ks','žĺtky'],[150,'g','ríbezľový džem']],st:['Zo všetkých surovín okrem džemu vypracuj cesto.','Zabaľ ho do fólie a nechaj hodinu v chladničke.','Vyvaľkaj, vykrajuj tvary a peč pri 170 °C 8 až 10 minút.','Vychladnuté koláčiky slep džemom a posyp cukrom.']}];
-let shop=[{n:'mlieko',q:'1 l',from:'Ovsená kaša',d:false},{n:'jablká',q:'4 ks',from:'Ovsená kaša',d:true},{n:'bryndza',q:'250 g',from:'Bryndzové halušky',d:false},{n:'slanina',q:'150 g',from:'Bryndzové halušky',d:false},{n:'pečivo',q:'',from:'',d:false}];
-const st={view:'recepty',id:null,cat:null,q:'',serv:{},done:{},cookIx:0,sync:'ok'};
+let shop=[{n:'mlieko',q:'1 l',from:'Ovsená kaša',d:false},{n:'bryndza',q:'250 g',from:'Bryndzové halušky',d:false},{n:'slanina',q:'150 g',from:'Bryndzové halušky',d:false},{n:'pečivo',q:'',from:'',d:false}];
+const st={view:'recepty',id:null,cat:null,q:'',serv:{},done:{},cookIx:0};
 try{const f=JSON.parse(localStorage.getItem('kucharka-fav')||'null');if(f)R.forEach(r=>r.fav=f.includes(r.id))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('kucharka-fav',JSON.stringify(R.filter(r=>r.fav).map(r=>r.id)))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -325,7 +325,7 @@ const pl=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 const portions=n=>n===1?'porcia':n<5?'porcie':'porcií';
 const desk=()=>matchMedia('(min-width:960px)').matches;
 
-function toast(t){const e=$('#toast');e.innerHTML=ic('sheet')+`<span>${esc(t)}</span>`;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t,undo){const e=$('#toast');e.innerHTML=ic('check')+`<span>${esc(t)}</span>`+(undo?'<button class="undo">Späť</button>':'');e.classList.add('on');e.classList.toggle('act',!!undo);if(undo)e.querySelector('.undo').onclick=()=>{undo();e.classList.remove('on','act')};clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on','act'),undo?4500:2600)}
 
 function navLinks(){const v=st.view,cur=x=>((v===x||(x==='recepty'&&v==='recept')||(x==='pridat'&&(v==='form'||v==='scan')&&!(st.form&&st.form.id))||(x==='recepty'&&v==='form'&&st.form&&st.form.id))&&!(x==='recepty'&&st.cat&&desk()))?'aria-current="page"':'';
 $('#tabs').innerHTML=`<a class="tab" href="#recepty" ${cur('recepty')}>${ic('book')}Recepty</a><a class="tab" href="#oblubene" ${cur('oblubene')}>${ic('heart')}Obľúbené</a><a class="tab add" href="#pridat" ${cur('pridat')}><span class="plus">${ic('plus')}</span>Pridať</a><a class="tab" href="#nakup" ${cur('nakup')}>${ic('cart')}Nákup</a>`;
@@ -371,12 +371,12 @@ ${d.id?`<button type="button" class="btn del" id="delBtn">${ic('close')}Zmazať 
 
 const SCAN={t:'Cesnaková polievka',c:'obed',s:4,min:30,ingText:'1 l zeleninový vývar\n4 zemiaky\n6 strúčikov cesnaku\n100 g syr na strúhanie\n1 ČL rasca',stText:'Zemiaky nakrájaj na kocky a uvar vo vývare do mäkka.\nPridaj rascu a prelisovaný cesnak.\nPovar ešte 2 minúty a osoľ.\nPodávaj so strúhaným syrom a opečeným chlebom.',flags:{min:'Čas nebol na fotke, odhad',ing:'Skontroluj množstvo cesnaku'}};
 
-function shopView(){const g={};shop.forEach((x,k)=>{(g[x.from||'Pridané ručne']??=[]).push([x,k])});const left=shop.filter(x=>!x.d).length;
-return `<div class="pad"><div class="listhead"><h1>Nákupný zoznam</h1><span class="count num">${pl(left,'zostáva','zostávajú','zostáva')} ${left}</span></div>
-<div class="sync ${st.sync}"><span class="dot"></span>${ic('sheet')}<span>${st.sync==='ok'?'Ukladá sa do vašej tabuľky v Google Sheets':'Bez pripojenia. Zmeny sa odošlú do Google Sheets, keď budeš online.'}</span><a class="btn" id="syncBtn" href="https://docs.google.com/spreadsheets/d/1CJ47mYPJ7H_Ax7267PTai_s7OsFSuGPE/edit?gid=1085018040#gid=1085018040" target="_blank" rel="noopener" style="min-height:40px">Otvoriť</a></div>
-${Object.entries(g).map(([h,items])=>`<h2 class="grouph">${esc(h)}</h2><ul class="shop">${items.map(([x,k])=>`<li class="${x.d?'done':''}"><input type="checkbox" data-s="${k}" id="s${k}" ${x.d?'checked':''}><label class="t" for="s${k}">${esc(x.n)}</label><span class="q">${esc(x.q)}</span></li>`).join('')}</ul>`).join('')}
+function shopView(){const g={};shop.forEach((x,k)=>{(g[x.from||'Pridané ručne']??=[]).push([x,k])});const n=shop.length;
+return `<div class="pad"><div class="listhead"><h1>Nákupný zoznam</h1><span class="count num">${n} ${pl(n,'položka','položky','položiek')}</span></div>
+${n?Object.entries(g).map(([h,items])=>`<h2 class="grouph">${esc(h)}</h2><ul class="shop">${items.map(([x,k])=>`<li><input type="checkbox" data-s="${k}" id="s${k}" aria-label="Kúpené: ${esc(x.n)}"><label class="t" for="s${k}">${esc(x.n)}</label><span class="q">${esc(x.q)}</span></li>`).join('')}</ul>`).join(''):`<div class="empty">${ic('cart')}<b>Košík je prázdny</b>Suroviny pridáš košíkom pri recepte alebo napíšeš nižšie.</div>`}
 <form id="addItem" class="search" style="margin-top:8px">${ic('plus')}<input id="newItem" placeholder="Pridať položku" autocomplete="off" aria-label="Pridať položku"></form>
-<p class="hint">V návrhu ukážka. V aplikácii sa zoznam zapisuje do vašej tabuľky Google Sheets.</p></div>`}
+${n?`<p style="margin-top:14px"><button class="btn clearbtn" id="clearShop">${ic('trash')}<span>Vyprázdniť zoznam</span></button></p>`:''}
+<p class="hint">Odškrtnutá položka zo zoznamu zmizne.</p></div>`}
 
 function render(){navLinks();const v=$('#view'),p=$('#pane');v.classList.remove('wide');
 const r=st.id&&byId(st.id);
@@ -410,7 +410,8 @@ const rf=$('#rf');if(rf)rf.onsubmit=e=>{e.preventDefault();const pk=document.que
  const rec={id:st.form&&st.form.id||id,t,c:pk?pk.dataset.pick:'obed',min:+$('#fM').value||30,s:+$('#fS').value||4,ing,st:$('#fP').value.split('\n').map(l=>l.trim()).filter(Boolean)};
  const old=byId(rec.id);if(old){rec.fav=old.fav;R[R.indexOf(old)]=rec;st.serv[rec.id]=0}else R.unshift(rec);
  st.cat=null;st.view='recept';st.id=rec.id;if(location.hash==='#recept-'+rec.id)render();else location.hash='recept-'+rec.id;toast(old?'Zmeny uložené':'Recept uložený')};
-document.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>{shop[i.dataset.s].d=i.checked;render()});
+document.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>{const k=+i.dataset.s,x=shop[k];i.closest('li').classList.add('gone');setTimeout(()=>{shop.splice(k,1);render();toast(`${x.n} kúpené`,()=>{shop.splice(Math.min(k,shop.length),0,x);render()})},220)});
+const cb=$('#clearShop');if(cb)cb.onclick=()=>{if(!cb.dataset.armed){cb.dataset.armed=1;cb.lastChild.textContent='Naozaj vyprázdniť?';return}const old=shop.slice();shop.length=0;render();toast('Nákupný zoznam vyprázdnený',()=>{shop.push(...old);render()})};
 const ai=$('#addItem');if(ai)ai.onsubmit=e=>{e.preventDefault();const v=$('#newItem').value.trim();if(v){shop.push({n:v,q:'',from:'',d:false});render();$('#newItem').focus()}};
 const db=$('#delBtn');if(db)db.onclick=()=>{if(!db.dataset.armed){db.dataset.armed=1;db.lastChild.textContent='Naozaj zmazať? Ťukni znova';return}const id=st.form.id;R=R.filter(x=>x.id!==id);st.form=null;st.id=null;location.hash='recepty';toast('Recept zmazaný')};
 }
