@@ -2,23 +2,27 @@
 name: Digitálna kuchárka
 description: A private cookbook for two, styled as a calm, familiar recipe app for the kitchen counter and the Mac.
 colors:
-  basil: "#1f7a4d"
-  basil-ink: "#ffffff"
-  basil-soft: "#e6f2eb"
+  accent: "#111111"
+  accent-ink: "#ffffff"
+  accent-soft: "#fbe0e8"
+  pink: "#f7c3d2"
+  heart: "#d4577f"
+  ok: "#1f7a4d"
   amber: "#8a5a00"
   amber-soft: "#fff4d8"
   danger: "#b42318"
-  ink: "#1b1b19"
-  ink-muted: "#696963"
-  line: "#e7e6e2"
-  surface: "#f3f3f0"
-  sidebar: "#f7f7f5"
+  danger-fill: "#b42318"
+  ink: "#111111"
+  ink-muted: "#66605f"
+  line: "#efe4e8"
+  surface: "#f7f2f3"
+  sidebar: "#fce9ef"
   paper: "#ffffff"
-  tint-ranajky: "#fdf1d8"
-  tint-obed: "#e4f1e6"
-  tint-vecera: "#e9e9f6"
-  tint-svacina: "#fbe6e3"
-  tint-pecenie: "#f4eadc"
+  tint-ranajky: "#fdeee4"
+  tint-obed: "#fbe3ea"
+  tint-vecera: "#f0e6f4"
+  tint-svacina: "#fdeaee"
+  tint-pecenie: "#f8ebe6"
 typography:
   cook-step:
     fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
@@ -89,8 +93,8 @@ spacing:
   2xl: "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.basil}"
-    textColor: "{colors.basil-ink}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-ink}"
     typography: "{typography.body}"
     rounded: "{rounded.full}"
     padding: "0 18px"
@@ -112,12 +116,12 @@ components:
     padding: "0 4px"
     height: "46px"
   button-destructive-armed:
-    backgroundColor: "{colors.danger}"
-    textColor: "{colors.basil-ink}"
+    backgroundColor: "{colors.danger-fill}"
+    textColor: "#ffffff"
     padding: "0 18px"
   button-favourite-on:
-    backgroundColor: "{colors.basil-soft}"
-    textColor: "{colors.basil}"
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.full}"
   chip-filter:
     backgroundColor: "{colors.surface}"
@@ -127,8 +131,8 @@ components:
     padding: "0 14px 0 11px"
     height: "38px"
   chip-filter-selected:
-    backgroundColor: "{colors.basil}"
-    textColor: "{colors.basil-ink}"
+    backgroundColor: "{colors.pink}"
+    textColor: "{colors.ink}"
   search-field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -148,13 +152,13 @@ components:
   recipe-tile-cover:
     rounded: "{rounded.lg}"
   sidebar-item-active:
-    backgroundColor: "{colors.basil-soft}"
-    textColor: "{colors.basil}"
+    backgroundColor: "{colors.pink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "8px 10px"
   servings-stepper:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.basil}"
+    textColor: "{colors.accent}"
     rounded: "{rounded.full}"
     height: "40px"
   note:
@@ -170,14 +174,14 @@ components:
 
 **Creative North Star: "The Counter-Top Cookbook"**
 
-A calm, instantly familiar recipe app in the Paprika, Mela and Crouton family, played straight. White ground, warm grey surfaces, near-black ink and a single basil green that marks everything you can act on or have chosen. Nothing in the chrome competes with the recipe: the title, the quantities and the steps carry the screen, and the food photo (or, until one exists, a soft category tile with a line icon) carries the colour.
+A calm, instantly familiar recipe app in the Paprika, Mela and Crouton family, played straight. White ground, blush-tinted surfaces and a pastel pink sidebar, with near-black ink doing double duty as the action colour: primary buttons are black pills, while pastel pink marks what is selected, filtered or loved. Nothing in the chrome competes with the recipe: the title, the quantities and the steps carry the screen, and the food photo (or, until one exists, a soft category tile with a line icon) carries the colour.
 
 The system is built for two scenes. On the phone, propped up while cooking, text is large, targets are 44px or more, and controls are pills you can hit with a knuckle. On the Mac, the same pieces rearrange into a three-column library: sidebar, recipe list, open recipe. Density stays relaxed in both; the list is short and personal, not a feed.
 
-Every colour comes as a light and dark pair through CSS `light-dark()`; the dark theme is a straight inversion onto charcoal with a lifted green, never a separate personality. Themed or folk-ornament treatments are out unless the owner asks for one.
+Every colour comes as a light and dark pair through CSS `light-dark()`; the dark theme is a straight inversion onto charcoal where the black accent turns pastel pink, never a separate personality. Themed or folk-ornament treatments are out unless the owner asks for one.
 
 **Key Characteristics:**
-- One accent (basil green) for actions, selection, favourites and progress; amber only for "check this".
+- Pink and black: black for primary actions and progress, pastel pink for selection, filters, favourites and the sidebar; amber only for "check this".
 - Platform UI type (SF Pro / Segoe), bold large titles with slight negative tracking.
 - Pills for everything pressable; 12px corners for containers and photos.
 - Flat tonal layering; no card shadows.
@@ -186,31 +190,33 @@ Every colour comes as a light and dark pair through CSS `light-dark()`; the dark
 
 ## Colors
 
-A white-and-warm-grey ground with one green voice and one amber warning.
+A white ground with blush-tinted neutrals, black for action and pastel pink for choice.
 
 ### Primary
-- **Basil Green** (`basil`): primary buttons, selected filter pills, active sidebar item, favourite hearts, step-number badges, the cooking progress segments, checkbox `accent-color`, the focus ring and the brand mark. Dark theme lifts it to `#3fb27a`.
-- **Basil Ink** (`basil-ink`): text and icons sitting on a basil fill (white in light, deep green `#0c1f15` in dark).
-- **Basil Wash** (`basil-soft`): the quiet selected state: active sidebar row, current list row, "Obľúbený" button when on, step-number badge ground, text selection, field focus halo.
+- **Ink Black** (`accent`): primary buttons ("Začať variť", "Uložiť recept", "Pridať recept"), the current tab, cooking progress segments and the "Krok N z M" position, step-badge numerals, stepper glyphs, checkbox `accent-color`, field focus borders and the focus ring. In dark theme it becomes pastel pink (`#f5b8c9`).
+- **Accent Ink** (`accent-ink`): text on an accent fill (white in light, `#111111` in dark).
+- **Blush Wash** (`accent-soft`): quiet selected states: the current desktop list row, the "Obľúbený" button when on, step-number badge ground, field focus halo.
 
 ### Secondary
+- **Pastel Pink** (`pink`): selection and filtering: selected meal pills, the current sidebar row and meal filter, the scan option icon tile, text selection. Text on pink is always `#111111`. Primary-button hover mixes 18% pink into the accent.
+- **Heart Pink** (`heart`): the favourite heart on tiles and the favourite toggle, the brand mark, and the scan sweep line. Same as pastel pink in dark.
+- **Sync Green** (`ok`): only the "saved to Google Sheets" status dot.
 - **Check Amber** (`amber`, `amber-soft`): reserved for uncertainty. Fields the AI scan was unsure of get an amber border on an amber wash with an amber flag line; the offline sync dot turns amber; the AI note icon is amber.
-
-- **Delete Red** (`danger`): destructive actions only, currently "Zmazať recept" on the edit form. Red ink on no fill at rest (`#ff8a7a` in dark); a full red fill with white text once armed (dark fill `#c4321f`).
+- **Delete Red** (`danger`): destructive actions only, currently "Zmazať recept" on the edit form. Red ink on no fill at rest (`#ff8a7a` in dark); armed, it fills with `danger-fill` (`#c4321f` in dark) and white text.
 
 ### Tertiary
-- **Category tints** (`tint-ranajky` butter, `tint-obed` sage, `tint-vecera` lavender, `tint-svacina` blush, `tint-pecenie` biscuit): soft backgrounds for recipe covers and the detail hero when there is no photo yet, each carrying that meal's line glyph at about 55% ink.
+- **Category tints** (`tint-ranajky` peach, `tint-obed` rose, `tint-vecera` lilac, `tint-svacina` blush, `tint-pecenie` shell): soft backgrounds for recipe covers and the detail hero when there is no photo yet, each carrying that meal's line glyph at about 55% ink.
 
 ### Neutral
 - **Ink** (`ink`): titles, body text, quantities.
 - **Muted Ink** (`ink-muted`): meta lines, counts, hints, placeholders, inactive tab labels, struck-through done items.
-- **Hairline** (`line`): row dividers, the tab bar top border, the sidebar edge, field borders, and the hover fill for grey controls.
-- **Surface Grey** (`surface`): secondary buttons, filter pills, search field, notes, option cards, the servings stepper.
-- **Sidebar Grey** (`sidebar`): the desktop sidebar ground, one step off paper.
+- **Hairline** (`line`): row dividers, the tab bar top border, the sidebar edge, field borders, and the hover fill for surface controls.
+- **Blush Surface** (`surface`): secondary buttons, filter pills, search field, notes, option cards, the servings stepper.
+- **Sidebar Pink** (`sidebar`): the desktop sidebar ground and the browser theme colour, a pale pink one step off paper.
 - **Paper** (`paper`): the page ground and text-field fill.
 
 ### Named Rules
-**The One Green Rule.** Basil green is the only chromatic accent in the interface. If something is pressable-and-primary, selected, favourited or in progress, it is green; nothing else is.
+**The Black Acts, Pink Chooses Rule.** Primary actions and progress are black (pink in dark); selection, filters, the sidebar and favourites are pastel pink with black text. Green appears only as the sync status dot; apart from amber for checks and red for delete, no other hue enters the chrome.
 
 **The Amber Means Check Rule.** Amber appears only where the person must verify something (an AI-read field, an estimate, an offline state). Never decorative, never a second accent.
 
@@ -252,7 +258,7 @@ Spacing runs on 4, 8, 12, 16, 24 and 40px, with 18px and 28px used for the loose
 
 ## Elevation & Depth
 
-Flat. Depth comes from tonal steps (paper, sidebar grey, surface grey, hairline) and from the basil wash on selected rows. Cards and tiles carry no shadow.
+Flat. Depth comes from tonal steps (paper, sidebar pink, blush surface, hairline) and from the pink sidebar, pink selection and blush wash on selected rows. Cards and tiles carry no shadow.
 
 ### Shadow Vocabulary
 - **Toast float** (`box-shadow: 0 6px 20px rgb(0 0 0 / .18)`): only on the dark pill toast that confirms an action, because it floats over content.
@@ -274,43 +280,43 @@ Two shapes do almost all the work. Anything you press is a full pill (999px): bu
 ### Buttons
 Soft and native, sized for a thumb.
 - **Shape:** full pill (999px), minimum height 46px (60px in cooking mode), 18px horizontal padding, 8px gap to a 22px icon.
-- **Primary:** basil fill with basil-ink text, weight 600. One per view: "Začať variť", "Uložiť recept", "Ďalší krok", "Pridať recept".
-- **Hover / Focus:** primary darkens by mixing 12% black into the green; grey buttons step from surface to hairline grey. Focus everywhere is a 3px basil outline at 2px offset.
-- **Secondary:** surface-grey fill, ink text. Used for Obľúbiť, Do nákupu, Upraviť, Zrušiť, Späť.
-- **Toggle (favourite):** when on, basil wash fill, basil text and a filled heart.
+- **Primary:** black accent fill with white text (pink fill with black text in dark), weight 600. One per view: "Začať variť", "Uložiť recept", "Ďalší krok", "Pridať recept".
+- **Hover / Focus:** primary softens by mixing 18% pastel pink into the accent; secondary buttons step from surface to hairline. Focus everywhere is a 3px accent outline at 2px offset.
+- **Secondary:** blush-surface fill, ink text. Used for Obľúbiť, Do nákupu, Upraviť, Zrušiť, Späť.
+- **Toggle (favourite):** when on, blush wash fill, ink text and a heart filled in heart pink.
 - **Icon button:** 44px transparent circle, surface fill on hover; on a photo it gets a 88% paper backing.
 - **Destructive:** transparent text button in delete red with a 4px side padding, left-aligned above the form bar. Armed state fills red with white text, widens to 18px padding and changes the label to a confirmation ("Naozaj zmazať? Ťukni znova").
 - **Disabled:** 40% opacity.
 
 ### Chips
 - **Style:** 38px pill, surface fill, 15px/600 label with an 18px category glyph.
-- **State:** selected fills basil with basil-ink text; unselected hovers to hairline grey. The same chip doubles as the category picker in the recipe form.
+- **State:** selected fills pastel pink with black text; unselected hovers to the hairline tone. The same chip doubles as the category picker in the recipe form.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
-- **Background:** category tint for covers, surface grey for notes, option cards and status bars.
+- **Background:** category tint for covers, blush surface for notes, option cards and status bars.
 - **Shadow Strategy:** none (see Elevation).
 - **Border:** none; lists use hairline dividers.
 - **Internal Padding:** 12 to 16px.
 
 ### Inputs / Fields
 - **Style:** paper fill, 1px hairline border, 10px radius, 11px by 12px padding, 16px text. Labels above in 15px/600.
-- **Search:** 42px tall, surface-grey fill, no border, leading search icon.
-- **Focus:** border turns basil with a 3px basil-wash halo.
+- **Search:** 42px tall, blush-surface fill, no border, leading search icon.
+- **Focus:** border turns accent black with a 3px blush-wash halo.
 - **Needs checking:** amber border on amber wash, with an amber alert icon and a 13.5px/600 amber flag line below.
 
 ### Navigation
-- **Mobile tab bar:** four equal columns, 22px line icon over an 11.5px/600 label, muted ink at rest, basil when current.
-- **Desktop sidebar:** sidebar-grey ground with a hairline right edge; 15px rows with 20px icons, 8px radius, surface fill on hover, basil wash and basil text when current. Meal filters show a right-aligned muted count. A full-width basil pill "Pridať recept" sits at the bottom.
+- **Mobile tab bar:** four equal columns, 22px line icon over an 11.5px/600 label, muted ink at rest, accent black when current.
+- **Desktop sidebar:** sidebar-pink ground with a hairline right edge; 15px rows with 20px icons, 8px radius, surface fill on hover, pastel pink fill with black text when current. Meal filters show a right-aligned muted count. A full-width black accent pill "Pridať recept" sits at the bottom.
 
 ### Recipe Tile
-A 4:3 cover (photo, or category tint with glyph) with the title below in Title Small and a muted meta line (category, minutes). A favourite shows as a small basil heart on a 30px translucent paper circle in the top-right corner. On desktop it becomes a row with a square cover; hover fills surface grey, the open recipe gets the basil wash.
+A 4:3 cover (photo, or category tint with glyph) with the title below in Title Small and a muted meta line (category, minutes). A favourite shows as a small heart-pink heart on a 30px translucent paper circle in the top-right corner. On desktop it becomes a row with a square cover; hover fills the blush surface, the open recipe gets the blush wash.
 
 ### Servings Stepper
-A 40px surface-grey pill with basil minus and plus buttons around a tabular "4 porcie" readout. Changing it recalculates every quantity live and shows a muted hint with the original yield.
+A 40px blush-surface pill with accent minus and plus buttons around a tabular "4 porcie" readout. Changing it recalculates every quantity live and shows a muted hint with the original yield.
 
 ### Cooking Mode
-A full-screen paper layer: recipe name and close button, a segmented progress bar (5px pill segments, hairline grey turning basil as steps complete), directly under it a row with the basil "Krok 2 z 6" position on the left and the muted screen-awake notice, then the current step in Cook Step type as a top-aligned, full-width tap target with a muted 14px hint line beneath ("Ťukni kdekoľvek na text pre ďalší krok", dropped on the last step), and a 1:2 grid of Späť / Ďalší krok buttons at 60px. Tapping anywhere on the step advances; arrow keys and Escape work on desktop. The step text slides up 10px on entry (0.35s).
+A full-screen paper layer: recipe name and close button, a segmented progress bar (5px pill segments, hairline turning accent black as steps complete), directly under it a row with the accent "Krok 2 z 6" position on the left and the muted screen-awake notice, then the current step in Cook Step type as a top-aligned, full-width tap target with a muted 14px hint line beneath ("Ťukni kdekoľvek na text pre ďalší krok", dropped on the last step), and a 1:2 grid of Späť / Ďalší krok buttons at 60px. Tapping anywhere on the step advances; arrow keys and Escape work on desktop. The step text slides up 10px on entry (0.35s).
 
 ### Recipe Form
 One form serves new, scanned and edited recipes; only the headline changes ("Nový recept", "Skontroluj sken", "Upraviť recept"). Editing adds the destructive delete button above a sticky form bar (Zrušiť secondary, Uložiť recept primary filling the remaining width).
@@ -319,12 +325,12 @@ One form serves new, scanned and edited recipes; only the headline changes ("Nov
 Under the display title, a single muted 15px/600 meta line shows category (with its glyph) and time only. Servings live solely in the servings stepper.
 
 ### Step List and Ingredient List
-Steps are numbered with 28px basil-wash circles carrying a basil numeral. Ingredients are rows of checkbox, bold tabular quantity and name, separated by hairlines; checked rows mute and strike through.
+Steps are numbered with 28px blush-wash circles carrying an accent numeral. Ingredients are rows of checkbox, bold tabular quantity and name, separated by hairlines; checked rows mute and strike through.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep basil green as the single accent for action, selection, favourites and progress.
+- **Do** use black (pink in dark) for primary actions and progress, and pastel pink with black text for selection, filters, the sidebar and favourites.
 - **Do** use amber only to ask the person to verify something.
 - **Do** make every control a pill at least 44px tall, and every content container a 12px card.
 - **Do** separate content with tone and hairlines, not shadows.
