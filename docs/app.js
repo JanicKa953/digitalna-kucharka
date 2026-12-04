@@ -120,10 +120,16 @@ function readImage(file, maxSide, quality) {
 }
 function pickImage(capture) {
   return new Promise(res => {
+    // Pole musí byť v stránke: iPhone inak niekedy zahodí vybranú fotku a nič sa nestane.
+    document.querySelectorAll('input.picker').forEach(x => x.remove());
     const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    if (capture) inp.capture = 'environment';
-    inp.onchange = () => res(inp.files[0] || null);
+    inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'picker';
+    inp.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+    if (capture) inp.setAttribute('capture', 'environment');
+    const done = f => { inp.remove(); res(f); };
+    inp.addEventListener('change', () => done(inp.files[0] || null));
+    inp.addEventListener('cancel', () => done(null));
+    document.body.append(inp);
     inp.click();
   });
 }
@@ -388,9 +394,9 @@ async function exportBackup() {
   toast('Záloha uložená');
 }
 function importBackup() {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0'; document.body.append(inp);
   inp.onchange = async () => {
-    const f = inp.files[0]; if (!f) return;
+    const f = inp.files[0]; inp.remove(); if (!f) return;
     try {
       const d = JSON.parse(await f.text());
       if (!Array.isArray(d.recipes)) throw new Error();
