@@ -41,7 +41,7 @@ A personal cookbook for two, not a recipe discovery site: no feed, no ads, no pu
 
 ## Brand Commitments
 
-Standing preference (Janka, 2026-12-04): the classic, familiar recipe-app look, played straight: white ground, room for food photos, one accent colour, platform UI type. Craft bar: the best recipe apps in the category (Paprika, Mela, Crouton). No themed or folk-ornament worlds unless she asks.
+Standing preference (Janka, 2026-12-04): the classic, familiar recipe-app look, played straight: white ground, room for food photos, platform UI type. Colours: pastel pink and black (Janka, 2026-12-04). Craft bar: the best recipe apps in the category (Paprika, Mela, Crouton). No themed or folk-ornament worlds unless she asks.
 
 ## Evidence on Hand
 

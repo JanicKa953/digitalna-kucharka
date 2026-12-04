@@ -4,34 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fce9ef">
 <title>Digitálna kuchárka</title>
 <style>
 /* VOICE everyday tool, kitchen counter on a phone and planning on a Mac
    IDEA the category standard played straight: a clean recipe app in the Paprika / Mela / Crouton family
    PICTURE the recipe itself: photo tiles (soft category tiles until a photo exists), big readable ingredients and steps
-   COLOUR white ground, near-black ink, warm grey surfaces, one basil green for actions, selection and favourites
+   COLOUR white ground, black ink and black primary buttons, pastel pink for selection, filters, favourites and the sidebar
    TYPE the platform UI face (SF Pro on Apple, Segoe on Windows), bold large titles
    LAYOUT laptop: sidebar | recipe list | open recipe. phone: large title, filter pills, 2-column photo grid, bottom tabs */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121212);
---side:light-dark(#f7f7f5,#1a1a1a);
---surf:light-dark(#f3f3f0,#222220);
---line:light-dark(#e7e6e2,#2f2f2c);
---ink:light-dark(#1b1b19,#f2f2ee);
---ink-2:light-dark(#696963,#a9a9a2);
---acc:light-dark(#1f7a4d,#3fb27a);
---acc-ink:light-dark(#ffffff,#0c1f15);
---acc-soft:light-dark(#e6f2eb,#17301f);
+--side:light-dark(#fce9ef,#1b1517);
+--surf:light-dark(#f7f2f3,#241e20);
+--line:light-dark(#efe4e8,#352b2e);
+--ink:light-dark(#111111,#f5eff1);
+--ink-2:light-dark(#66605f,#ada3a6);
+--acc:light-dark(#111111,#f5b8c9);
+--acc-ink:light-dark(#ffffff,#111111);
+--acc-soft:light-dark(#fbe0e8,#3b2930);
+--pink:light-dark(#f7c3d2,#f5b8c9);
+--heart:light-dark(#d4577f,#f5b8c9);
+--ok:light-dark(#1f7a4d,#3fb27a);
 --danger:light-dark(#b42318,#ff8a7a);
 --danger-fill:light-dark(#b42318,#c4321f);
 --amber:light-dark(#8a5a00,#f0b545);
 --amber-soft:light-dark(#fff4d8,#352a10);
---t-ranajky:light-dark(#fdf1d8,#3a3120);
---t-obed:light-dark(#e4f1e6,#1f3324);
---t-vecera:light-dark(#e9e9f6,#26263a);
---t-svacina:light-dark(#fbe6e3,#3a2523);
---t-pecenie:light-dark(#f4eadc,#352c22);
+--t-ranajky:light-dark(#fdeee4,#3a2c26);
+--t-obed:light-dark(#fbe3ea,#3a2730);
+--t-vecera:light-dark(#f0e6f4,#302838);
+--t-svacina:light-dark(#fdeaee,#3d2a2e);
+--t-pecenie:light-dark(#f8ebe6,#382c29);
 --r:12px;
 --ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --ff-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -40,7 +43,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff);overflow-x:clip;-webkit-font-smoothing:antialiased}
-::selection{background:var(--acc-soft)}
+::selection{background:var(--pink);color:#111}
 html,main,.detail-pane,.rail{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 ::placeholder{color:var(--ink-2);opacity:1}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
@@ -54,7 +57,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
 .top{background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;flex:1;color:var(--ink)}
-.brand svg{width:24px;height:24px;color:var(--acc)}
+.brand svg{width:24px;height:24px;color:var(--heart)}
 .iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:inherit}
 .iconbtn:hover{background:var(--surf)}
 .rail{display:none}
@@ -73,7 +76,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 11px;border-radius:999px;border:0;background:var(--surf);font-weight:600;font-size:15px;white-space:nowrap}
 .chip svg.i{width:18px;height:18px}
 .chip:hover{background:var(--line)}
-.chip[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.chip[aria-pressed=true]{background:var(--pink);color:#111}
 .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 12px}
 .listhead h1{font-size:32px;font-weight:800}
 .count{color:var(--ink-2);font-size:14px;white-space:nowrap}
@@ -88,7 +91,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .cover{display:grid;place-items:center;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;width:100%}
 .cover svg.i{width:38%;height:auto;max-width:56px;stroke-width:1.4;color:color-mix(in srgb,var(--ink) 55%,transparent)}
 .c-ranajky{background:var(--t-ranajky)}.c-obed{background:var(--t-obed)}.c-vecera{background:var(--t-vecera)}.c-svacina{background:var(--t-svacina)}.c-pecenie{background:var(--t-pecenie)}
-.row .fav{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--acc)}
+.row .fav{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--heart)}
 .row .fav svg.i{width:17px;height:17px;fill:currentColor}
 .row:hover h3{color:var(--acc)}
 .empty{text-align:center;padding:40px 16px;color:var(--ink-2)}
@@ -100,7 +103,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--surf);font-weight:600;font-size:16px;text-decoration:none;color:inherit;white-space:nowrap}
 .btn:hover{background:var(--line)}
 .btn.pri{background:var(--acc);color:var(--acc-ink)}
-.btn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.btn.pri:hover{background:color-mix(in srgb,var(--acc) 82%,var(--pink))}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 
 /* recipe detail */
@@ -119,8 +122,8 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .actions .btn:not(.cookgo){padding:0 8px;font-size:15px;gap:6px}
 .actions .btn:not(.cookgo) svg.i{width:19px;height:19px}
 .actions .btn.cookgo{grid-column:1/-1}
-.favbtn[aria-pressed=true]{color:var(--acc);background:var(--acc-soft)}
-.favbtn[aria-pressed=true] svg{fill:currentColor}
+.favbtn[aria-pressed=true]{background:var(--acc-soft)}
+.favbtn[aria-pressed=true] svg{fill:var(--heart);color:var(--heart)}
 .dbody{display:grid;gap:28px;padding:24px 16px 32px}
 .dbody h2{font-size:22px;font-weight:750;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .stepper{display:inline-flex;align-items:center;background:var(--surf);border-radius:999px;height:40px;font-family:var(--ff);font-size:15px;font-weight:600;letter-spacing:0}
@@ -167,13 +170,13 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .bigopt{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:var(--r);border:0;background:var(--surf);cursor:pointer;position:relative}
 .bigopt:hover{background:var(--line)}
 .bigopt .ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--ink)}
-.bigopt.scan .ic{background:var(--acc);color:var(--acc-ink)}
+.bigopt.scan .ic{background:var(--pink);color:#111}
 .bigopt b{display:block;font-size:17px}
 .bigopt span{color:var(--ink-2);font-size:15px}
 .bigopt input{position:absolute;width:1px;height:1px;opacity:0}
 .scanning{display:grid;gap:14px;justify-items:center;text-align:center;padding:30px 0}
 .scanning .ph{width:min(260px,70vw);aspect-ratio:3/4;border-radius:var(--r);background:var(--surf) center/cover;position:relative;overflow:hidden}
-.scanning .ph::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--acc);animation:sweep 1.4s ease-in-out infinite alternate}
+.scanning .ph::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--heart);animation:sweep 1.4s ease-in-out infinite alternate}
 @keyframes sweep{from{top:4%}to{top:94%}}
 form.rf{display:grid;gap:16px;margin-top:8px}
 .fld{display:grid;gap:6px}
@@ -197,7 +200,7 @@ form.rf{display:grid;gap:16px;margin-top:8px}
 
 /* shopping */
 .sync{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:var(--r);background:var(--surf);font-size:14.5px;margin:0 0 16px}
-.sync .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.sync .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .sync.err .dot{background:var(--amber)}
 .sync span{flex:1}
 .sync .btn{background:var(--bg)}
@@ -217,12 +220,12 @@ form.rf{display:grid;gap:16px;margin-top:8px}
 .rail .brand{flex:none;padding:0 10px 16px}
 .rail a,.rail button.cat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500;border:0;background:none;text-align:left;font-size:15px}
 .rail a:hover,.rail button.cat:hover{background:var(--surf)}
-.rail a[aria-current=page],.rail button.cat[aria-pressed=true]{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.rail a[aria-current=page],.rail button.cat[aria-pressed=true]{background:var(--pink);color:#111!important;color:var(--acc);font-weight:600}
 .rail svg.i{width:20px;height:20px}
 .rail .sep{margin:18px 10px 4px;font-size:13px;color:var(--ink-2);font-weight:600}
 .rail button.cat .n{margin-left:auto;color:var(--ink-2);font-size:13.5px;font-weight:500}
 .rail .addbtn{margin-top:auto;justify-content:center;background:var(--acc);color:var(--acc-ink);border-radius:999px;min-height:44px;font-weight:600}
-.rail .addbtn:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.rail .addbtn:hover{background:color-mix(in srgb,var(--acc) 82%,var(--pink))}
 main{border-right:1px solid var(--line)}
 main.wide{grid-column:2/4;border-right:0}
 main .chips{display:none}

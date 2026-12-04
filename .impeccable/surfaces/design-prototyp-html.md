@@ -13,7 +13,7 @@ Mode: Operate. Audience: Janka and her friend, phone in the kitchen, Mac for pla
 
 THESIS: The category standard played straight, at the craft level of Paprika, Mela and Crouton: a calm recipe app where the meal filters, the recipe and cooking mode are instantly familiar. Refuses novelty for its own sake; the user chose the familiar path.
 
-OWN-WORLD: White ground, warm grey surfaces, near-black ink, one basil green (#1f7a4d) for actions, selection, favourites and progress. Soft per-category tinted tiles with a line icon stand in until a real food photo exists. Platform UI type (SF Pro / Segoe), bold large titles, pill buttons and filters, 12px corners.
+OWN-WORLD: White ground, black ink and black primary buttons, pastel pink (#f7c3d2, soft #fbe0e8) for the sidebar, selection, active filters, favourites and step badges, deeper rose (#d4577f) for hearts. Soft pinkish per-category tiles with a line icon stand in until a real food photo exists. Platform UI type (SF Pro / Segoe), bold large titles, pill buttons and filters, 12px corners.
 
 STORY: She sees her recipes, taps a meal pill to filter, opens one, scales servings, adds ingredients to the shopping list, cooks step by step; adds a new recipe by photo, checks what the AI read (amber fields), saves.
 
