@@ -1,5 +1,7 @@
-// AI sken: pošle fotku receptu do Claude API a vráti predvyplnený formulár na kontrolu.
-import Anthropic from './vendor/anthropic.js';
+// AI sken: pošle fotku receptu do Gemini cez Firebase AI Logic a vráti predvyplnený formulár na kontrolu.
+import { gemini, isAIError } from './sync.js';
+
+const MODEL = 'gemini-3.8-flash';
 
 const str = { type: 'string' };
 const SCHEMA = {
@@ -31,23 +33,16 @@ const PROMPT = `Na fotke je recept (z kuchárky, kartičky, obrazovky alebo ruko
 
 const num = v => String(+v.toFixed(2)).replace('.', ',');
 
-export async function scanRecipe(apiKey, dataUrl, signal) {
-  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 2, timeout: 120000 });
+export async function scanRecipe(dataUrl, signal) {
+  const model = gemini({ model: MODEL, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, temperature: 0.2 } });
   let res;
   try {
-    res = await client.messages.create({
-      model: 'claude-opus-5-5',
-      max_tokens: 8000,
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: [
-        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] } },
-        { type: 'text', text: PROMPT }
-      ] }]
-    }, { signal });
-  } catch (e) { throw friendly(e); }
-  if (res.stop_reason === 'refusal') throw new Error('AI tento obrázok odmietla spracovať. Recept napíš ručne.');
-  if (res.stop_reason === 'max_tokens') throw new Error('Recept je príliš dlhý na jeden sken. Skús odfotiť menšiu časť.');
-  const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    res = await model.generateContent([{ inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }, PROMPT], { signal, timeout: 120000 });
+  } catch (e) { throw friendly(e, signal); }
+  const r = res.response, fin = r.candidates && r.candidates[0] && r.candidates[0].finishReason;
+  if (r.promptFeedback && r.promptFeedback.blockReason || fin === 'SAFETY' || fin === 'PROHIBITED_CONTENT') throw new Error('AI tento obrázok odmietla spracovať. Recept napíš ručne.');
+  if (fin === 'MAX_TOKENS') throw new Error('Recept je príliš dlhý na jeden sken. Skús odfotiť menšiu časť.');
+  let text; try { text = r.text(); } catch { throw new Error('AI vrátila prázdnu odpoveď. Skús to znova.'); }
   let d; try { d = JSON.parse(text); } catch { throw new Error('AI vrátila nečitateľnú odpoveď. Skús to znova.'); }
   if (!d.is_recipe) throw new Error('Na fotke sme nenašli recept. Skús ostrejšiu fotku celej strany.');
   const u = d.unsure || {}, flags = {};
@@ -60,16 +55,14 @@ export async function scanRecipe(apiKey, dataUrl, signal) {
   };
 }
 
-function friendly(e) {
-  if (e instanceof Anthropic.APIUserAbortError) { const a = new Error('Zrušené'); a.name = 'AbortError'; return a; }
-  if (e instanceof Anthropic.AuthenticationError) return new Error('AI kľúč nie je platný. Skontroluj ho v Nastaveniach.');
-  if (e instanceof Anthropic.PermissionDeniedError) return new Error('Tento AI kľúč nemá povolený prístup. Skontroluj ho v Nastaveniach.');
-  if (e instanceof Anthropic.RateLimitError) return new Error('Príliš veľa skenov naraz. Skús to o minútu.');
-  if (e instanceof Anthropic.APIConnectionError) return new Error('Sken potrebuje internet. Skontroluj pripojenie a skús znova.');
-  if (e instanceof Anthropic.APIError) {
-    if (e.status === 529 || e instanceof Anthropic.InternalServerError) return new Error('AI je teraz preťažená. Skús to o chvíľu.');
-    if (e.status === 400 && /credit|billing/i.test(e.message)) return new Error('Na účte Anthropic došiel kredit. Dobi ho na console.anthropic.com.');
-    if (e.status === 413) return new Error('Fotka je príliš veľká. Skús inú.');
-  }
+function friendly(e, signal) {
+  if (signal && signal.aborted || e.name === 'AbortError') { const a = new Error('Zrušené'); a.name = 'AbortError'; return a; }
+  const m = String(e && e.message || '');
+  if (!navigator.onLine || (isAIError(e) && e.code === 'fetch-error' && !/\b[45]\d\d\b/.test(m))) return new Error('Sken potrebuje internet. Skontroluj pripojenie a skús znova.');
+  if (isAIError(e) && e.code === 'api-not-enabled' || /SERVICE_DISABLED|has not been used|firebasevertexai|generativelanguage/i.test(m) && /403|disabled|enable/i.test(m)) return new Error('AI sken ešte nie je zapnutý vo Firebase (AI Logic). Pozri návod, krok 4.');
+  if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(m)) return new Error('Dnešný bezplatný limit skenov je minutý alebo je ich priveľa naraz. Skús to o chvíľu.');
+  if (/\b50[03]\b|overloaded|UNAVAILABLE/i.test(m)) return new Error('AI je teraz preťažená. Skús to o chvíľu.');
+  if (/\b404\b/.test(m)) return new Error('AI model už nie je dostupný. Daj mi vedieť, vymením ho.');
+  console.warn(e);
   return new Error('Sken sa nepodaril. Skús to znova alebo recept napíš ručne.');
 }

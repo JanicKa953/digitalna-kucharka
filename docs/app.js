@@ -82,7 +82,6 @@ const $$ = s => document.querySelectorAll(s);
 /* ---------- stav ---------- */
 let R = [], shop = [], settings = { apiKey: '' };
 const cloud = { on: sync.enabled(), user: null, ready: false, shared: {}, synced: new Map(), shopJson: '[]', merging: false };
-const aiKey = () => settings.apiKey || (cloud.user && cloud.shared.apiKey) || '';
 const st = { view: 'recepty', id: null, cat: null, q: '', serv: {}, done: {}, cookIx: 0, form: null, scanned: false, img: null };
 const byId = id => R.find(r => r.id === id);
 const desk = () => matchMedia('(min-width:960px)').matches;
@@ -180,7 +179,7 @@ function addView() {
 <div class="choose"><button class="bigopt scan" id="scanCam"><span class="ic">${ic('camera')}</span><span><b>Odfotiť recept</b><span>Kuchárka, kartička alebo obrazovka. AI prečíta názov, suroviny aj postup a ty to skontroluješ.</span></span></button>
 <button class="bigopt" id="scanFile"><span class="ic">${ic('image')}</span><span><b>Vybrať fotku alebo screenshot</b><span>Z galérie alebo zo súborov. Funguje rovnako ako odfotenie.</span></span></button>
 <button class="bigopt" id="manual"><span class="ic">${ic('pen')}</span><span><b>Napísať ručne</b><span>Názov, kategória, suroviny a postup.</span></span></button></div>
-${aiKey() ? '' : `<div class="note" style="margin-top:16px">${ic('key')}<span>Na AI sken treba najprv vložiť AI kľúč v <a href="#nastavenia">Nastaveniach</a>. Ručné pridanie funguje hneď.</span></div>`}</div>`;
+${cloud.on ? '' : `<div class="note" style="margin-top:16px">${ic('alert')}<span>AI sken funguje po zapnutí spoločnej zbierky. Ručné pridanie funguje hneď.</span></div>`}</div>`;
 }
 
 function formView(d, scanned) {
@@ -215,13 +214,10 @@ function cloudSection() {
   return `<section class="set" id="cloud"><h2>Spoločná zbierka</h2><p><span class="status">Zapnutá</span></p><p class="hint">Prihlásená ako ${esc(cloud.user.email)}. Recepty, obľúbené a nákupný zoznam sa zdieľajú a synchronizujú medzi vami. Funguje aj bez internetu, zmeny sa odošlú, keď bude spojenie.</p><p class="row-btns"><button class="btn" id="logoutBtn">Odhlásiť sa</button></p></section>`;
 }
 function settingsView() {
-  const own = settings.apiKey, shared = cloud.user && cloud.shared.apiKey, k = own || shared;
   return `<div class="pad"><div class="listhead"><h1>Nastavenia</h1></div>
 ${cloudSection()}
 <section class="set"><h2>AI sken receptov</h2>
-<p class="hint">Sken posiela fotku do služby Claude od firmy Anthropic. Potrebuješ kľúč z <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. ${cloud.user ? 'Kľúč sa uloží do spoločnej zbierky, takže sken funguje u oboch.' : 'Kľúč zostane len v tomto zariadení.'} Jeden sken stojí zhruba 1 až 2 centy.</p>
-<form id="keyForm" class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." value="${esc(k)}" aria-label="AI kľúč"><button class="btn pri" type="submit">Uložiť</button></form>
-<p class="hint">${k ? `${ic('check')} Kľúč je uložený${shared && !own ? ' v spoločnej zbierke' : ''}.` : 'Kľúč zatiaľ nie je vložený.'}</p></section>
+<p class="hint">${cloud.on ? 'Sken číta recept z fotky pomocou Gemini od Googlu cez váš Firebase projekt. Netreba žiadny kľúč a pri bežnom používaní je zadarmo.' : 'AI sken bude fungovať po zapnutí spoločnej zbierky.'}</p></section>
 <section class="set"><h2>Záloha receptov</h2>
 <p class="hint">${cloud.user ? 'Recepty sú bezpečne v spoločnej zbierke. Zálohu si môžeš pre istotu uložiť do Súborov.' : 'Zálohu si ulož do Súborov alebo ju pošli do druhého zariadenia, tam ju načítaš.'} Pri načítaní sa recepty pridajú k existujúcim.</p>
 <p class="row-btns"><button class="btn" id="exportBtn">${ic('download')}Uložiť zálohu</button><button class="btn" id="importBtn">${ic('upload')}Načítať zálohu</button></p></section>
@@ -301,11 +297,6 @@ function bind() {
     toast('Nákupný zoznam vyprázdnený', () => { shop.push(...old); save(); render(); });
   };
   const ai = $('#addItem'); if (ai) ai.onsubmit = e => { e.preventDefault(); const v = $('#newItem').value.trim(); if (v) { shop.push({ n: v, q: '', from: '' }); save(); render(); $('#newItem').focus(); } };
-  const kf = $('#keyForm'); if (kf) kf.onsubmit = e => {
-    e.preventDefault(); const k = $('#apiKey').value.trim();
-    if (cloud.user) { settings.apiKey = ''; cloud.shared.apiKey = k; sync.putShared({ apiKey: k }).catch(cloudErr); } else settings.apiKey = k;
-    save(); render(); toast(k ? 'AI kľúč uložený' : 'AI kľúč odstránený');
-  };
   const lf = $('#loginForm'); if (lf) lf.onsubmit = async e => {
     e.preventDefault(); const em = $('#lEmail').value.trim(), pw = $('#lPass').value, er = $('#lErr');
     st.lEmail = em;
@@ -365,15 +356,16 @@ async function loadSamples() {
 /* ---------- AI sken ---------- */
 let scanAbort = null;
 async function startScan(camera) {
-  if (!aiKey()) { toast('Najprv vlož AI kľúč v Nastaveniach'); location.hash = 'nastavenia'; return; }
+  if (!cloud.on) { toast('AI sken funguje po zapnutí spoločnej zbierky'); return; }
   const f = await pickImage(camera); if (!f) return;
   let img;
   try { img = await readImage(f, 1600, .85); } catch (e) { toast(e.message); return; }
   st.img = img; st.view = 'scan'; render(); scrollTop();
   scanAbort = new AbortController();
   try {
+    await cloud.initP;
     const { scanRecipe } = await import('./ai.js');
-    const d = await scanRecipe(aiKey(), img, scanAbort.signal);
+    const d = await scanRecipe(img, scanAbort.signal);
     if (st.view !== 'scan') return;
     st.form = d; st.scanned = true; st.view = 'form'; render(); scrollTop();
   } catch (e) {
@@ -464,7 +456,7 @@ async function mergeLocal() {
 async function startCloud() {
   if (!cloud.on) return;
   try {
-    await sync.init({
+    await (cloud.initP = sync.init({
       onUser: async u => {
         const was = cloud.user; cloud.user = u; cloud.ready = false; cloud.synced = new Map(); cloud.shared = {};
         if (u) { R = []; shop = []; if (!was) toast('Prihlásená do spoločnej zbierky'); }
@@ -479,9 +471,9 @@ async function startCloud() {
         if (first) mergeLocal();
       },
       onShop: items => { shop = items; cloud.shopJson = JSON.stringify(items); refresh(); },
-      onShared: d => { cloud.shared = d || {}; if (st.view === 'nastavenia' || st.view === 'pridat') refresh(); },
+      onShared: d => { cloud.shared = d || {}; },
       onError: cloudErr
-    });
+    }));
   } catch (e) { cloud.on = false; console.warn(e); toast('Spoločnú zbierku sa nepodarilo načítať'); refresh(); }
 }
 
