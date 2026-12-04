@@ -84,7 +84,7 @@ let R = [], shop = [], settings = { apiKey: '' };
 const cloud = { on: sync.enabled(), user: null, ready: false, shared: {}, synced: new Map(), shopJson: '[]', merging: false };
 const st = { view: 'recepty', id: null, cat: null, q: '', serv: {}, done: {}, cookIx: 0, form: null, scanned: false, img: null };
 const byId = id => R.find(r => r.id === id);
-const VERSION = '2026-12-04.8';
+const VERSION = '2026-12-04.9';
 addEventListener('error', e => toast('Chyba appky: ' + (e.message || 'neznáma'), null, 9000));
 addEventListener('unhandledrejection', e => toast('Chyba appky: ' + (e.reason && e.reason.message || e.reason || 'neznáma'), null, 9000));
 const desk = () => matchMedia('(min-width:960px)').matches;
@@ -203,7 +203,7 @@ ${scanned ? `<div class="srcrow"><button type="button" class="src" id="srcBtn">$
 <div class="fld ${f.st ? 'check' : ''}"><label for="fP">Postup, každý krok na nový riadok</label><textarea id="fP">${esc(d.stText || '')}</textarea>${fl('st')}</div>
 ${scanned && st.img ? `<label class="keep"><input type="checkbox" id="fKeep"> Použiť túto fotku ako obrázok receptu</label>` : ''}
 ${d.id ? `<button type="button" class="btn del" id="delBtn">${ic('trash')}<span>Zmazať recept</span></button>` : ''}
-<div class="formbar"><a class="btn" href="${d.id ? '#recept-' + d.id : '#pridat'}">Zrušiť</a><button class="btn pri" type="submit">Uložiť recept</button></div></form></div>`;
+<div class="formbar"><button type="button" class="btn" id="cancelForm">Zrušiť</button><button class="btn pri" type="submit">Uložiť recept</button></div></form></div>`;
 }
 
 function shopView() {
@@ -288,6 +288,13 @@ function bind() {
   const m = $('#manual'); if (m) m.onclick = () => { st.form = { c: st.cat || 'obed' }; st.scanned = false; st.view = 'form'; render(); scrollTop(); };
   const sb = $('#srcBtn'); if (sb) sb.onclick = () => { const w = $('#viewer'); w.querySelector('img').src = st.img; w.hidden = false; };
   $$('[data-pick]').forEach(b => b.onclick = () => $$('[data-pick]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.setAttribute('aria-checked', x === b); }));
+  const cf = $('#cancelForm'); if (cf) cf.onclick = () => {
+    // Hash sa pri formulári nemení, preto treba prepnúť obrazovku priamo.
+    const id = st.form && st.form.id; st.form = null; st.scanned = false; st.img = null;
+    const h = id ? 'recept-' + id : 'pridat';
+    if (location.hash.slice(1) === h) route(); else location.hash = h;
+    scrollTop();
+  };
   const rf = $('#rf'); if (rf) rf.onsubmit = e => { e.preventDefault(); saveForm(); };
   const db = $('#delBtn'); if (db) db.onclick = () => {
     if (!db.dataset.armed) { db.dataset.armed = 1; db.lastChild.textContent = 'Naozaj zmazať? Ťukni znova'; return; }
