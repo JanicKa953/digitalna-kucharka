@@ -84,7 +84,7 @@ let R = [], shop = [], settings = { apiKey: '' };
 const cloud = { on: sync.enabled(), user: null, ready: false, shared: {}, synced: new Map(), shopJson: '[]', merging: false };
 const st = { view: 'recepty', id: null, cat: null, q: '', serv: {}, done: {}, cookIx: 0, form: null, scanned: false, img: null };
 const byId = id => R.find(r => r.id === id);
-const VERSION = '2026-12-04.6';
+const VERSION = '2026-12-04.8';
 addEventListener('error', e => toast('Chyba appky: ' + (e.message || 'neznáma'), null, 9000));
 addEventListener('unhandledrejection', e => toast('Chyba appky: ' + (e.reason && e.reason.message || e.reason || 'neznáma'), null, 9000));
 const desk = () => matchMedia('(min-width:960px)').matches;
