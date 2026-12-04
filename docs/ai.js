@@ -1,7 +1,7 @@
 // AI sken: pošle fotku receptu do Gemini cez Firebase AI Logic a vráti predvyplnený formulár na kontrolu.
 import { gemini, isAIError } from './sync.js';
 
-const MODEL = 'gemini-3.8-flash';
+const MODEL = 'gemini-4-hydrogen';
 
 const str = { type: 'string' };
 const SCHEMA = {
