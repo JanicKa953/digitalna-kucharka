@@ -11,14 +11,14 @@ Mode: Operate. Audience: Janka and her friend, phone in the kitchen, Mac for pla
 
 ## Direction contract
 
-THESIS: A shared home cookbook whose categories are Čičmany ornament marks, so the five meals are recognised by shape at arm's length. Refuses the category default of a white feed of food photos with one accent colour.
+THESIS: The category standard played straight, at the craft level of Paprika, Mela and Crouton: a calm recipe app where the meal filters, the recipe and cooking mode are instantly familiar. Refuses novelty for its own sake; the user chose the familiar path.
 
-OWN-WORLD: Dark log-brown shell (#2A1C15) carrying white lime-wash geometric marks; cool lime-white work ground; Čičmany embroidery red for primary actions and favourites; geometric grotesque display (Bricolage Grotesque) over a sturdy UI grotesk (Schibsted Grotesk). Square-grid glyphs, square-ish 6px corners, no gradients.
+OWN-WORLD: White ground, warm grey surfaces, near-black ink, one basil green (#1f7a4d) for actions, selection, favourites and progress. Soft per-category tinted tiles with a line icon stand in until a real food photo exists. Platform UI type (SF Pro / Segoe), bold large titles, pill buttons and filters, 12px corners.
 
-STORY: Visitor sees her recipes sorted by meal, taps a mark to filter, opens a recipe, scales servings, sends ingredients to the shopping list, cooks step by step; adds a new recipe by photo, checks what the AI read, saves.
+STORY: She sees her recipes, taps a meal pill to filter, opens one, scales servings, adds ingredients to the shopping list, cooks step by step; adds a new recipe by photo, checks what the AI read (amber fields), saves.
 
-FIRST VIEWPORT: Mobile: dark top bar with title and search, a horizontal row of five glyph filter chips, then the recipe list; bottom tab bar (Recepty, Obľúbené, + Pridať, Nákup) with Pridať in red. Desktop: dark left rail with nav and the five category marks, recipe list column, open recipe in the right pane.
+FIRST VIEWPORT: Mobile: brand row, search field, horizontal meal pills, large title with count, 2-column photo-tile grid; bottom tab bar (Recepty, Obľúbené, Pridať, Nákup). Desktop: light sidebar with nav, meal filters with counts and a green Pridať recept button; recipe list column; open recipe on the right with photo area, title, Začať variť, ingredients beside steps.
 
-FORM: Čičmany ornament, candidate 4 of 7 grounded list, seed:f30bb92d4f661570. Signature move: the cooking-mode progress is an ornament frieze that gains one mark per finished step; recipes without photos get a cover woven from their category mark.
+FORM: canon (standing exit), seed: none (pinned) "Klasický vzhľad receptovej appky" chosen by Janka on the direction card. Signature interaction: cooking mode with large step text, segmented progress bar and screen kept awake; servings stepper recalculating quantities live.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

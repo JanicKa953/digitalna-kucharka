@@ -39,6 +39,10 @@ A personal cookbook for two, not a recipe discovery site: no feed, no ads, no pu
 - UI language: Slovak.
 - Open decisions: how the two users share data (sync backend), which AI service performs the scan, whether the Google Sheet is the only shopping-list store or a sync target.
 
+## Brand Commitments
+
+Standing preference (Janka, 2026-12-04): the classic, familiar recipe-app look, played straight: white ground, room for food photos, one accent colour, platform UI type. Craft bar: the best recipe apps in the category (Paprika, Mela, Crouton). No themed or folk-ornament worlds unless she asks.
+
 ## Evidence on Hand
 
 No real recipes, photos or brand assets exist yet. Any recipes, photos or quantities in design work are illustrative placeholders and must be replaced with the users' own.
