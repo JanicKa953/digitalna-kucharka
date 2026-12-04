@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: installable PWA (Vite + React + TypeScript), one responsive codebase for iPhone/Android and Mac. Chosen because Janka uses it on a phone and a Mac and wants it installable on both without app stores. Data sync backend between the two users is an open decision (see Capabilities).
+delegated: installable PWA in plain HTML/CSS/JS with no build step, served from `/docs` on GitHub Pages (public repo). One responsive codebase for iPhone and Mac, installable without app stores. Shared collection (Janka, 2026-12-04: "Chceme mať spoločnú zbierku receptov"): Firebase Auth (email + password, accounts created by Janka in the console) and Firestore with offline cache; config in `docs/firebase-config.js`, access limited by Firestore rules to the two emails. Without that config the app keeps data in IndexedDB on the device. AI scan: Claude API called from the browser with the users' own Anthropic key, shared through the collection.
 
 ## Users
 
@@ -37,7 +37,7 @@ A personal cookbook for two, not a recipe discovery site: no feed, no ads, no pu
 - Favourites.
 - Shopping list inside the app (no Google Sheets, Janka removed it 2026-12-04): add individual ingredients one at a time from a recipe or type items by hand; checking an item removes it from the list; a button empties the whole list.
 - UI language: Slovak.
-- Open decisions: how the two users share data (sync backend), which AI service performs the scan.
+- Decided 2026-12-04: shared collection via Firebase; AI scan via Claude API with the users' own key.
 
 ## Brand Commitments
 
