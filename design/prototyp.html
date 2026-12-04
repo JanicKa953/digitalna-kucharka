@@ -23,6 +23,8 @@
 --acc:light-dark(#1f7a4d,#3fb27a);
 --acc-ink:light-dark(#ffffff,#0c1f15);
 --acc-soft:light-dark(#e6f2eb,#17301f);
+--danger:light-dark(#b42318,#ff8a7a);
+--danger-fill:light-dark(#b42318,#c4321f);
 --amber:light-dark(#8a5a00,#f0b545);
 --amber-soft:light-dark(#fff4d8,#352a10);
 --t-ranajky:light-dark(#fdf1d8,#3a3120);
@@ -39,6 +41,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff);overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--acc-soft)}
+html,main,.detail-pane,.rail{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+::placeholder{color:var(--ink-2);opacity:1}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -108,9 +112,12 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .back{position:absolute;top:10px;left:10px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .dhead{padding:18px 16px 0;display:grid;gap:8px}
 .dhead h1{font-size:clamp(28px,4vw,38px);font-weight:800}
-.catline{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink-2);font-size:15px;flex-wrap:wrap}
+.catline{display:flex;align-items:center;gap:6px 16px;font-weight:600;color:var(--ink-2);font-size:15px;flex-wrap:wrap}
+.catline>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .catline svg.i{width:18px;height:18px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.actions .btn:not(.cookgo){padding:0 8px;font-size:15px;gap:6px}
+.actions .btn:not(.cookgo) svg.i{width:19px;height:19px}
 .actions .btn.cookgo{grid-column:1/-1}
 .favbtn[aria-pressed=true]{color:var(--acc);background:var(--acc-soft)}
 .favbtn[aria-pressed=true] svg{fill:currentColor}
@@ -121,7 +128,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .stepper button:hover{background:var(--line)}
 .stepper output{min-width:80px;text-align:center;white-space:nowrap}
 .ing{list-style:none;margin:0;padding:0}
-.ing li{display:grid;grid-template-columns:26px 88px 1fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ing li{display:grid;grid-template-columns:26px minmax(80px,max-content) 1fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .ing input{width:21px;height:21px;accent-color:var(--acc);margin:0}
 .ing .q{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ing li.done .n,.ing li.done .q{color:var(--ink-2);text-decoration:line-through}
@@ -144,12 +151,15 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .prog{display:flex;gap:4px;padding:12px 0 8px}
 .prog i{flex:1;height:5px;border-radius:999px;background:var(--line);transition:background .3s}
 .prog i.on{background:var(--acc)}
-.cstep{align-self:center;max-width:760px;width:100%;margin:0 auto}
-.cstep small{display:block;font-size:15px;color:var(--acc);margin-bottom:10px;font-weight:700}
-.cstep p{font-size:clamp(24px,4.6vw,36px);line-height:1.3;margin:0;font-weight:500;letter-spacing:-.01em;text-wrap:pretty}
+.cstep{align-self:stretch;max-width:760px;width:100%;margin:0 auto;padding:28px 0 0;border:0;background:none;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+.cstep p{animation:stepin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes stepin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ctap{display:block;margin-top:18px;font-size:14px;color:var(--ink-2)}
+.awake b{color:var(--acc);margin-right:auto}
+.cstep p{font-size:clamp(32px,5vw,42px);line-height:1.3;margin:0;font-weight:500;letter-spacing:-.01em;text-wrap:pretty}
 .cnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;max-width:760px;width:100%;margin:0 auto}
 .cnav .btn{min-height:60px;font-size:18px}
-.awake{font-size:13.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.awake{font-size:14px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
 .awake svg.i{width:16px;height:16px}
 
 /* add / scan */
@@ -174,10 +184,16 @@ form.rf{display:grid;gap:16px;margin-top:8px}
 .fld.check input,.fld.check textarea{border-color:var(--amber);background:var(--amber-soft)}
 .flag{display:inline-flex;gap:6px;align-items:center;color:var(--amber);font-size:13.5px;font-weight:600}
 .flag svg.i{width:16px;height:16px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .catpick{display:flex;flex-wrap:wrap;gap:8px}
 .formbar{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;border-top:1px solid var(--line)}
 .formbar .btn.pri{flex:1}
+.btn.del{justify-self:start;color:var(--danger);background:none;padding:0 4px}
+.btn.del[data-armed]{background:var(--danger-fill);color:#fff;padding:0 18px}
+.srcrow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start}
+.src{display:grid;gap:4px;font-size:13px;color:var(--ink-2);text-decoration:none;text-align:center}
+.src img,.srcph{width:96px;height:128px;object-fit:cover;border-radius:10px;background:var(--surf);display:grid;place-items:center}
+.srcph svg.i{width:28px;height:28px}
 
 /* shopping */
 .sync{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:var(--r);background:var(--surf);font-size:14.5px;margin:0 0 16px}
@@ -225,6 +241,7 @@ main.wide .pad{max-width:820px;padding-left:40px}
 .hero{max-height:260px;aspect-ratio:auto;height:240px}
 .dhead,.dbody{padding-left:40px;padding-right:40px}
 .actions{display:flex}
+.actions .btn:not(.cookgo){padding:0 16px;font-size:16px}
 .actions .btn.cookgo{flex:1}
 .dbody{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
 .toast{bottom:28px}
@@ -236,7 +253,6 @@ main.wide .pad{max-width:820px;padding-left:40px}
 <div class="app" id="app">
   <header class="top">
     <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7z"/><path d="M2 11h20M9 7.5c0-1.2.8-1.6.8-2.8M13 7.5c0-1.2.8-1.6.8-2.8"/></svg>Kuchárka</div>
-    <button class="iconbtn" id="themeBtn" aria-label="Prepnúť svetlý a tmavý režim"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </header>
   <nav class="rail" id="rail" aria-label="Hlavná navigácia"></nav>
   <main id="view" tabindex="-1"></main>
@@ -295,13 +311,15 @@ const saveFav=()=>{try{localStorage.setItem('kucharka-fav',JSON.stringify(R.filt
 const $=s=>document.querySelector(s);
 const byId=id=>R.find(r=>r.id===id);
 const fmt=x=>{if(x==null)return'';let v=x>=10?Math.round(x):Math.round(x*4)/4;const w=Math.floor(v),f=v-w,fr={.25:'¼',.5:'½',.75:'¾'}[f];return fr?(w?w+' ':'')+fr:String(v).replace('.',',')};
-const qty=(r,i)=>{const s=st.serv[r.id]||r.s;return i[0]==null?'':`${fmt(i[0]*s/r.s)} ${i[1]}`.trim()};
+const COUNT=['ks','bal.','strúčiky','strúčikov'];
+const qty=(r,i)=>{const s=st.serv[r.id]||r.s;if(i[0]==null)return'';let v=i[0]*s/r.s;if(COUNT.includes(i[1]))v=Math.max(.5,Math.round(v*2)/2);return `${fmt(v)} ${i[1]}`.trim()};
+const pl=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 const portions=n=>n===1?'porcia':n<5?'porcie':'porcií';
 const desk=()=>matchMedia('(min-width:960px)').matches;
 
 function toast(t){const e=$('#toast');e.innerHTML=ic('sheet')+`<span>${esc(t)}</span>`;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 
-function navLinks(){const v=st.view,cur=x=>((v===x||(x==='recepty'&&v==='recept'))&&!(x==='recepty'&&st.cat&&desk()))?'aria-current="page"':'';
+function navLinks(){const v=st.view,cur=x=>((v===x||(x==='recepty'&&v==='recept')||(x==='pridat'&&(v==='form'||v==='scan')&&!(st.form&&st.form.id))||(x==='recepty'&&v==='form'&&st.form&&st.form.id))&&!(x==='recepty'&&st.cat&&desk()))?'aria-current="page"':'';
 $('#tabs').innerHTML=`<a class="tab" href="#recepty" ${cur('recepty')}>${ic('book')}Recepty</a><a class="tab" href="#oblubene" ${cur('oblubene')}>${ic('heart')}Obľúbené</a><a class="tab add" href="#pridat" ${cur('pridat')}><span class="plus">${ic('plus')}</span>Pridať</a><a class="tab" href="#nakup" ${cur('nakup')}>${ic('cart')}Nákup</a>`;
 $('#rail').innerHTML=`<div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7z"/><path d="M2 11h20M9 7.5c0-1.2.8-1.6.8-2.8M13 7.5c0-1.2.8-1.6.8-2.8"/></svg>Kuchárka</div>
 <a href="#recepty" ${cur('recepty')}>${ic('book')}Všetky recepty</a><a href="#oblubene" ${cur('oblubene')}>${ic('heart')}Obľúbené</a><a href="#nakup" ${cur('nakup')}>${ic('cart')}Nákupný zoznam</a>
@@ -321,8 +339,8 @@ ${list.length?`<ul class="rows">${list.map(r=>`<li><a class="row" href="#recept-
 
 function recipeView(r){const s=st.serv[r.id]||r.s,done=st.done[r.id]||{};
 return `<article class="detail"><div class="hero c-${r.c}">${cover(r.c)}<button class="ph" id="photoBtn">${ic('camera')}Pridať fotku</button>${desk()?'':`<a class="iconbtn back" href="#recepty" aria-label="Späť na recepty">${ic('back')}</a>`}</div>
-<div class="dhead"><span class="catline">${gl(r.c)}${CN[r.c]} · <span class="num">${r.min} min</span></span><h1>${esc(r.t)}</h1>
-<div class="actions"><button class="btn pri cookgo" id="cookBtn">${ic('play')}Začať variť</button><button class="btn favbtn" id="favBtn" aria-pressed="${!!r.fav}">${ic('heart')}${r.fav?'Obľúbený':'Obľúbiť'}</button><button class="btn" id="shopBtn">${ic('cart')}Do nákupu</button></div></div>
+<div class="dhead"><h1>${esc(r.t)}</h1><span class="catline"><span>${gl(r.c)}${CN[r.c]}</span><span>${ic('clock')}<span class="num">${r.min} min</span></span></span>
+<div class="actions"><button class="btn pri cookgo" id="cookBtn">${ic('play')}Začať variť</button><button class="btn favbtn" id="favBtn" aria-pressed="${!!r.fav}">${ic('heart')}${r.fav?'Obľúbený':'Obľúbiť'}</button><button class="btn" id="shopBtn">${ic('cart')}Do nákupu</button><button class="btn" id="editBtn">${ic('pen')}Upraviť</button></div></div>
 <div class="dbody"><section><h2>Suroviny<span class="stepper" role="group" aria-label="Počet porcií"><button id="sMinus" aria-label="Menej porcií">${ic('minus')}</button><output class="num" id="sOut">${s} ${portions(s)}</output><button id="sPlus" aria-label="Viac porcií">${ic('plus')}</button></span></h2>
 <ul class="ing">${r.ing.map((i,k)=>`<li class="${done[k]?'done':''}"><input type="checkbox" id="i${k}" data-k="${k}" ${done[k]?'checked':''} aria-label="Mám ${esc(i[2])}"><label class="q" for="i${k}">${qty(r,i)}</label><label class="n" for="i${k}">${esc(i[2])}</label></li>`).join('')}</ul>
 ${s!==r.s?`<p class="hint">Pôvodný recept je na ${r.s} ${portions(r.s)}. Množstvá sú prepočítané.</p>`:''}</section>
@@ -334,20 +352,20 @@ function addView(){return `<div class="pad"><div class="listhead"><h1>Pridať re
 <button class="bigopt" id="manual"><span class="ic">${ic('pen')}</span><span><b>Napísať ručne</b><span>Názov, kategória, suroviny a postup.</span></span></button></div></div>`}
 
 function formView(d,scanned){const f=d.flags||{};const fl=k=>f[k]?`<span class="flag">${ic('alert')}${f[k]}</span>`:'';
-return `<div class="pad"><div class="listhead"><h1>${scanned?'Skontroluj sken':'Nový recept'}</h1></div>
-${scanned?`<div class="note">${ic('alert')}<span>AI prečítala recept z fotky. Žlté polia si nebola istá, oprav ich a potom ulož. Nič sa neuloží bez teba.</span></div>`:''}
-<form class="rf" id="rf"><div class="fld ${f.t?'check':''}"><label for="fT">Názov</label>${fl('t')}<input id="fT" required value="${esc(d.t||'')}" placeholder="Napr. Cesnaková polievka"></div>
+return `<div class="pad"><div class="listhead"><h1>${scanned?'Skontroluj sken':d.id?'Upraviť recept':'Nový recept'}</h1></div>
+${scanned?`<div class="srcrow"><a class="src" href="${st.img||'#'}" target="_blank" rel="noopener" ${st.img?'':'aria-disabled="true"'}>${st.img?`<img src="${st.img}" alt="Odfotený recept">`:`<span class="srcph">${ic('camera')}</span>`}<span>Pôvodná fotka</span></a><div class="note">${ic('alert')}<span>AI prečítala recept z fotky. Žlté polia si nebola istá, porovnaj ich s fotkou a oprav. Nič sa neuloží bez teba.</span></div></div>`:''}
+<form class="rf" id="rf"><div class="fld ${f.t?'check':''}"><label for="fT">Názov</label><input id="fT" required value="${esc(d.t||'')}" placeholder="Napr. Cesnaková polievka">${fl('t')}</div>
 <div class="fld"><span class="lb">Kategória</span><div class="catpick" role="radiogroup">${CATS.map(([k,n])=>`<button type="button" class="chip" data-pick="${k}" aria-pressed="${d.c===k}">${gl(k)}${n}</button>`).join('')}</div></div>
-<div class="two"><div class="fld"><label for="fS">Porcie</label><input id="fS" type="number" inputmode="numeric" min="1" value="${d.s||4}"></div><div class="fld ${f.min?'check':''}"><label for="fM">Čas (min)</label>${fl('min')}<input id="fM" type="number" inputmode="numeric" min="1" value="${d.min||''}"></div></div>
-<div class="fld ${f.ing?'check':''}"><label for="fI">Suroviny, každá na nový riadok</label>${fl('ing')}<textarea id="fI" placeholder="500 g zemiaky">${esc(d.ingText||'')}</textarea></div>
+<div class="two"><div class="fld"><label for="fS">Porcie</label><input id="fS" type="number" inputmode="numeric" min="1" value="${d.s||4}"></div><div class="fld ${f.min?'check':''}"><label for="fM">Čas (min)</label><input id="fM" type="number" inputmode="numeric" min="1" value="${d.min||''}">${fl('min')}</div></div>
+<div class="fld ${f.ing?'check':''}"><label for="fI">Suroviny, každá na nový riadok</label><textarea id="fI" placeholder="500 g zemiaky">${esc(d.ingText||'')}</textarea>${fl('ing')}</div>
 <div class="fld"><label for="fP">Postup, každý krok na nový riadok</label><textarea id="fP">${esc(d.stText||'')}</textarea></div>
-<div class="formbar"><a class="btn" href="#pridat">Zrušiť</a><button class="btn pri" type="submit">Uložiť recept</button></div></form></div>`}
+${d.id?`<button type="button" class="btn del" id="delBtn">${ic('close')}Zmazať recept</button>`:''}<div class="formbar"><a class="btn" href="${d.id?'#recept-'+d.id:'#pridat'}">Zrušiť</a><button class="btn pri" type="submit">Uložiť recept</button></div></form></div>`}
 
 const SCAN={t:'Cesnaková polievka',c:'obed',s:4,min:30,ingText:'1 l zeleninový vývar\n4 zemiaky\n6 strúčikov cesnaku\n100 g syr na strúhanie\n1 ČL rasca',stText:'Zemiaky nakrájaj na kocky a uvar vo vývare do mäkka.\nPridaj rascu a prelisovaný cesnak.\nPovar ešte 2 minúty a osoľ.\nPodávaj so strúhaným syrom a opečeným chlebom.',flags:{min:'Čas nebol na fotke, odhad',ing:'Skontroluj množstvo cesnaku'}};
 
 function shopView(){const g={};shop.forEach((x,k)=>{(g[x.from||'Pridané ručne']??=[]).push([x,k])});const left=shop.filter(x=>!x.d).length;
-return `<div class="pad"><div class="listhead"><h1>Nákupný zoznam</h1><span class="count num">${left} zostáva</span></div>
-<div class="sync ${st.sync}"><span class="dot"></span>${ic('sheet')}<span>${st.sync==='ok'?'Uložené v Google Sheets, hárok Nákup':'Bez pripojenia. Zmeny sa odošlú do Google Sheets, keď budeš online.'}</span><button class="btn" id="syncBtn" style="min-height:40px">${st.sync==='ok'?'Otvoriť':'Skúsiť znova'}</button></div>
+return `<div class="pad"><div class="listhead"><h1>Nákupný zoznam</h1><span class="count num">${pl(left,'zostáva','zostávajú','zostáva')} ${left}</span></div>
+<div class="sync ${st.sync}"><span class="dot"></span>${ic('sheet')}<span>${st.sync==='ok'?'Uložené v Google Sheets, hárok Nákup':'Bez pripojenia. Zmeny sa odošlú do Google Sheets, keď budeš online.'}</span><button class="btn" id="syncBtn" style="min-height:40px">Otvoriť</button></div>
 ${Object.entries(g).map(([h,items])=>`<h2 class="grouph">${esc(h)}</h2><ul class="shop">${items.map(([x,k])=>`<li class="${x.d?'done':''}"><input type="checkbox" data-s="${k}" id="s${k}" ${x.d?'checked':''}><label class="t" for="s${k}">${esc(x.n)}</label><span class="q">${esc(x.q)}</span></li>`).join('')}</ul>`).join('')}
 <form id="addItem" class="search" style="margin-top:8px">${ic('plus')}<input id="newItem" placeholder="Pridať položku" autocomplete="off" aria-label="Pridať položku"></form>
 <p class="hint">V návrhu ukážka. V aplikácii sa zoznam zapisuje do vašej tabuľky Google Sheets.</p></div>`}
@@ -370,7 +388,8 @@ if(r&&$('#favBtn')){
  const set=n=>{st.serv[r.id]=Math.max(1,Math.min(99,n));render()};
  $('#sMinus').onclick=()=>set((st.serv[r.id]||r.s)-1);$('#sPlus').onclick=()=>set((st.serv[r.id]||r.s)+1);
  document.querySelectorAll('.ing input').forEach(i=>i.onchange=()=>{(st.done[r.id]??={})[i.dataset.k]=i.checked;render()});
- $('#shopBtn').onclick=()=>{const add=r.ing.filter(i=>i[0]!=null);add.forEach(i=>shop.push({n:i[2],q:qty(r,i),from:r.t,d:false}));toast(`${add.length} surovín pridaných do nákupu`)};
+ $('#shopBtn').onclick=()=>{const have=st.done[r.id]||{};const add=r.ing.filter((i,k)=>i[0]!=null&&!have[k]&&!shop.some(x=>x.n===i[2]&&x.from===r.t));add.forEach(i=>shop.push({n:i[2],q:qty(r,i),from:r.t,d:false}));toast(add.length?`${add.length} ${pl(add.length,'surovina pridaná','suroviny pridané','surovín pridaných')} do nákupu`:'Všetko už máš alebo je v nákupe')};
+ $('#editBtn').onclick=()=>{st.form={id:r.id,t:r.t,c:r.c,s:r.s,min:r.min,ingText:r.ing.map(i=>i[0]==null?i[2]:`${String(+i[0].toFixed(2)).replace('.',',')} ${i[1]} ${i[2]}`).join('\n'),stText:r.st.join('\n')};st.scanned=false;st.view='form';render()};
  $('#cookBtn').onclick=()=>openCook(r);
  $('#photoBtn').onclick=()=>toast('V aplikácii sa tu otvorí fotoaparát alebo galéria')}
 const f=$('#file');if(f)f.onchange=()=>{const x=f.files[0];if(!x)return;const rd=new FileReader();rd.onload=()=>scan(rd.result);rd.readAsDataURL(x)};
@@ -379,12 +398,14 @@ const m=$('#manual');if(m)m.onclick=()=>{st.form={c:st.cat||'obed'};st.scanned=f
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 const rf=$('#rf');if(rf)rf.onsubmit=e=>{e.preventDefault();const pk=document.querySelector('[data-pick][aria-pressed=true]');const t=$('#fT').value.trim();if(!t)return;
  const id=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+R.length;
- const ing=$('#fI').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+(?:[.,]\d+)?)\s*(\S+)?\s+(.*)$/);return m?[parseFloat(m[1].replace(',','.')),m[3]?m[2]:'ks',m[3]||m[2]]:[null,'',l]});
- R.unshift({id,t,c:pk?pk.dataset.pick:'obed',min:+$('#fM').value||30,s:+$('#fS').value||4,ing,st:$('#fP').value.split('\n').map(l=>l.trim()).filter(Boolean)});
- st.cat=null;location.hash='recept-'+id;toast('Recept uložený')};
+ const ing=$('#fI').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+(?:[.,]\d+)?(?:\s?[¼½¾])?|[¼½¾])\s*(\S+)?\s+(.*)$/);const fv=x=>{const F={'¼':.25,'½':.5,'¾':.75};const mm=x.match(/^(\d+(?:[.,]\d+)?)?\s?([¼½¾])?$/);return (mm[1]?parseFloat(mm[1].replace(',','.')):0)+(mm[2]?F[mm[2]]:0)};return m?[fv(m[1]),m[3]?m[2]:'ks',m[3]||m[2]]:[null,'',l]});
+ const rec={id:st.form&&st.form.id||id,t,c:pk?pk.dataset.pick:'obed',min:+$('#fM').value||30,s:+$('#fS').value||4,ing,st:$('#fP').value.split('\n').map(l=>l.trim()).filter(Boolean)};
+ const old=byId(rec.id);if(old){rec.fav=old.fav;R[R.indexOf(old)]=rec;st.serv[rec.id]=0}else R.unshift(rec);
+ st.cat=null;st.view='recept';st.id=rec.id;if(location.hash==='#recept-'+rec.id)render();else location.hash='recept-'+rec.id;toast(old?'Zmeny uložené':'Recept uložený')};
 document.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>{shop[i.dataset.s].d=i.checked;render()});
 const ai=$('#addItem');if(ai)ai.onsubmit=e=>{e.preventDefault();const v=$('#newItem').value.trim();if(v){shop.push({n:v,q:'',from:'',d:false});render();$('#newItem').focus()}};
-const sb=$('#syncBtn');if(sb)sb.onclick=()=>{st.sync=st.sync==='ok'?'err':'ok';render()}}
+const db=$('#delBtn');if(db)db.onclick=()=>{if(!db.dataset.armed){db.dataset.armed=1;db.lastChild.textContent='Naozaj zmazať? Ťukni znova';return}const id=st.form.id;R=R.filter(x=>x.id!==id);st.form=null;st.id=null;location.hash='recepty';toast('Recept zmazaný')};
+const sb=$('#syncBtn');if(sb)sb.onclick=()=>toast('V aplikácii sa tu otvorí tabuľka Nákup v Google Sheets')}
 
 function scan(img){st.img=img;st.view='scan';render();setTimeout(()=>{st.form=SCAN;st.scanned=true;st.view='form';render()},1800)}
 
@@ -392,10 +413,10 @@ let wake=null;
 function openCook(r){st.cookIx=0;const el=$('#cook');el.hidden=false;try{navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}drawCook(r);el.querySelector('.btn.pri').focus()}
 function drawCook(r){const n=r.st.length,i=st.cookIx,el=$('#cook');
 el.innerHTML=`<div class="bar"><b>${esc(r.t)}</b><button class="iconbtn" id="cClose" aria-label="Ukončiť varenie">${ic('close')}</button></div>
-<div><div class="prog" aria-hidden="true">${r.st.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><span class="awake">${ic('sun')}Obrazovka zostane zapnutá</span></div>
-<div class="cstep"><small class="num">Krok ${i+1} z ${n}</small><p>${esc(r.st[i])}</p></div>
+<div><div class="prog" aria-hidden="true">${r.st.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><span class="awake"><b class="num">Krok ${i+1} z ${n}</b>${ic('sun')}Obrazovka zostane zapnutá</span></div>
+<button class="cstep" id="cTap" aria-label="${i<n-1?'Ďalší krok':'Dokončiť'}"><p>${esc(r.st[i])}</p>${i<n-1?'<span class="ctap">Ťukni kdekoľvek na text pre ďalší krok</span>':''}</button>
 <div class="cnav"><button class="btn" id="cPrev" ${i?'':'disabled'}>${ic('back')}Späť</button><button class="btn pri" id="cNext">${i<n-1?'Ďalší krok':'Hotovo, dobrú chuť'}</button></div>`;
-$('#cClose').onclick=closeCook;$('#cPrev').onclick=()=>{st.cookIx--;drawCook(r)};$('#cNext').onclick=()=>{if(i<n-1){st.cookIx++;drawCook(r)}else closeCook()}}
+$('#cClose').onclick=closeCook;$('#cTap').onclick=()=>$('#cNext').click();$('#cPrev').onclick=()=>{st.cookIx--;drawCook(r)};$('#cNext').onclick=()=>{if(i<n-1){st.cookIx++;drawCook(r)}else closeCook()}}
 function closeCook(){$('#cook').hidden=true;try{wake?.release()}catch(e){}}
 document.addEventListener('keydown',e=>{if($('#cook').hidden)return;if(e.key==='Escape')closeCook();if(e.key==='ArrowRight')$('#cNext')?.click();if(e.key==='ArrowLeft')$('#cPrev')?.click()});
 
@@ -405,7 +426,6 @@ else if(['recepty','oblubene','pridat','nakup'].includes(h)){st.view=h;if(h!=='r
 render();if(!desk())$('#view').scrollTop=0}
 addEventListener('hashchange',route);
 matchMedia('(min-width:960px)').addEventListener('change',render);
-$('#themeBtn').onclick=()=>{const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=cur==='dark'?'light':'dark'};
 route();
 }
 </script>

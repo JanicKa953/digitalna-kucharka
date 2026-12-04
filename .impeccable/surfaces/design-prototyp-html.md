@@ -19,6 +19,6 @@ STORY: She sees her recipes, taps a meal pill to filter, opens one, scales servi
 
 FIRST VIEWPORT: Mobile: brand row, search field, horizontal meal pills, large title with count, 2-column photo-tile grid; bottom tab bar (Recepty, Obľúbené, Pridať, Nákup). Desktop: light sidebar with nav, meal filters with counts and a green Pridať recept button; recipe list column; open recipe on the right with photo area, title, Začať variť, ingredients beside steps.
 
-FORM: canon (standing exit), seed: none (pinned) "Klasický vzhľad receptovej appky" chosen by Janka on the direction card. Signature interaction: cooking mode with large step text, segmented progress bar and screen kept awake; servings stepper recalculating quantities live.
+FORM: canon (standing exit), seed:f30bb92d4f661570; Janka overrode the rolled hand by choosing "Klasický vzhľad receptovej appky" on the direction card. Signature interaction: cooking mode with large step text, segmented progress bar and screen kept awake; servings stepper recalculating quantities live.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
