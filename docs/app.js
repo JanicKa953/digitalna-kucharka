@@ -166,7 +166,7 @@ function libView(favOnly) {
   else if (!R.length && !favOnly && cloud.user && !cloud.ready) body = `<div class="empty">${gl('obed')}<b>Načítám recepty…</b></div>`;
   else if (!R.length && !favOnly) body = `<div class="empty">${gl('obed')}<b>Zatím tu nejsou žádné recepty</b>Přidej první recept fotkou nebo ručně.<p class="row-btns"><a class="btn pri" href="#pridat">${ic('plus')}Přidat recept</a><button class="btn" id="loadSamples">Načíst ukázkové recepty</button></p></div>`;
   else if (!list.length) body = `<div class="empty">${gl(st.cat || 'vecera')}<b>${favOnly && !st.cat && !q ? 'Zatím nic oblíbeného' : 'Nic jsme nenašli'}</b>${favOnly && !st.cat && !q ? 'Srdíčkem v receptu si ho uložíš sem.' : 'Zkus jiné slovo nebo zruš filtr.'}${st.cat || st.q ? `<p><button class="btn" id="clear">Zrušit filtr</button></p>` : ''}</div>`;
-  else body = `<ul class="rows">${list.map(r => `<li><a class="row" href="#recept-${r.id}" ${sel === r.id ? 'aria-current="true"' : ''}><span class="cover c-${r.c}${r.photo ? ' ph' : ''}">${cover(r)}</span><span class="txt"><h3>${esc(r.t)}</h3><span class="meta"><span>${gl(r.c)}${CN[r.c] || ''}</span>${r.min ? `<span>${ic('clock')}<span class="num">${r.min} min</span></span>` : ''}</span></span>${r.fav ? `<span class="fav" aria-label="Oblíbený">${ic('heart')}</span>` : ''}</a></li>`).join('')}</ul>`;
+  else body = `<ul class="rows">${list.map(r => `<li><a class="row" href="#recept-${r.id}" ${sel === r.id ? 'aria-current="true"' : ''}><span class="cover c-${r.c}${r.photo ? ' ph' : ''}">${cover(r)}</span><span class="txt"><h3>${esc(r.t)}</h3><span class="meta"><span>${gl(r.c)}${CN[r.c] || ''}</span>${r.min ? `<span>${ic('clock')}<span class="num">${r.min} min</span></span>` : ''}</span></span>${r.fav ? `<span class="fav" aria-label="Oblíbený">${ic('heart')}</span>` : ''}</a><button type="button" class="rowdel" data-del="${r.id}" aria-label="Smazat recept: ${esc(r.t)}">${ic('trash')}</button></li>`).join('')}</ul>`;
   return `<div class="pad"><label class="search">${ic('search')}<input id="q" type="search" placeholder="Hledat recept nebo surovinu" value="${esc(st.q)}" autocomplete="off"></label>
 <div class="chips" role="group" aria-label="Filtrovat podle jídla">${CATS.map(([k, n]) => `<button class="chip" data-cat="${k}" aria-pressed="${st.cat === k}">${gl(k)}${n}</button>`).join('')}</div>
 <div class="listhead"><h1>${title}</h1><span class="count num">${list.length} ${pl(list.length, 'recept', 'recepty', 'receptů')}</span></div>${body}</div>`;
@@ -261,6 +261,13 @@ const scanView = () => `<div class="pad"><div class="scanning"><div class="ph" s
 
 /* ---------- udalosti ---------- */
 function bind() {
+  $$('[data-del]').forEach(b => b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!b.classList.contains('armed')) { $$('.rowdel.armed').forEach(x => x.classList.remove('armed')); b.classList.add('armed'); setTimeout(() => b.classList.remove('armed'), 3000); return; }
+    const id = b.dataset.del, old = byId(id), ix = R.indexOf(old);
+    R = R.filter(x => x.id !== id); if (st.id === id) st.id = null; save(); render();
+    toast('Recept smazán', () => { R.splice(ix, 0, old); save(); render(); });
+  });
   $$('[data-cat]').forEach(b => b.onclick = () => { st.cat = st.cat === b.dataset.cat ? null : b.dataset.cat; st.id = null; if (st.view === 'recept') st.view = 'recepty'; if (!['recepty', 'oblubene', 'recept'].includes(st.view)) location.hash = 'recepty'; else render(); });
   const q = $('#q'); if (q) q.oninput = e => { st.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
   const c = $('#clear'); if (c) c.onclick = () => { st.cat = null; st.q = ''; render(); };
