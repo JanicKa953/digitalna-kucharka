@@ -1,8 +1,8 @@
 {
-  "name": "Digitálna kuchárka",
-  "short_name": "Kuchárka",
-  "description": "Spoločná zbierka receptov s nákupným zoznamom a AI skenom z fotky.",
-  "lang": "sk",
+  "name": "Digitální kuchařka",
+  "short_name": "Kuchařka",
+  "description": "Společná sbírka receptů s nákupním seznamem a AI skenem z fotky.",
+  "lang": "cs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

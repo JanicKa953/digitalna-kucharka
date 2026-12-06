@@ -1,11 +1,11 @@
-// Spoločná zbierka: Firebase Auth (e-mail + heslo) a Firestore s offline vyrovnávacou pamäťou.
+// Společná sbírka: Firebase Auth (e-mail + heslo) a Firestore s offline vyrovnávací pamětí.
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
 let fb, app, auth, fs, ai, unsub = [];
 const emu = location.hostname === 'localhost' && new URLSearchParams(location.search).has('emu');
 export const enabled = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 
-// Firestore nepodporuje pole v poli, suroviny ukladáme ako objekty.
+// Firestore nepodporuje pole v poli, suroviny ukládáme jako objekty.
 const toDoc = r => ({ ...r, ing: r.ing.map(([q, u, n]) => ({ q: q ?? null, u: u ?? '', n: n ?? '' })) });
 const fromDoc = d => ({ ...d, ing: (d.ing || []).map(i => Array.isArray(i) ? i : [i.q ?? null, i.u ?? '', i.n ?? '']), st: d.st || [] });
 
@@ -33,7 +33,7 @@ export const putRecipe = r => fb.setDoc(fb.doc(fs, 'recipes', r.id), toDoc(r));
 export const delRecipe = id => fb.deleteDoc(fb.doc(fs, 'recipes', id));
 export const putShop = items => fb.setDoc(fb.doc(fs, 'lists', 'shop'), { items });
 export const putShared = o => fb.setDoc(fb.doc(fs, 'lists', 'settings'), o, { merge: true });
-// AI sken cez Gemini (Firebase AI Logic, Gemini Developer API).
+// AI sken přes Gemini (Firebase AI Logic, Gemini Developer API).
 export function gemini(params) {
   ai ??= fb.getAI(app, { backend: new fb.GoogleAIBackend() });
   return fb.getGenerativeModel(ai, params);

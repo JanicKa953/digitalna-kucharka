@@ -1,4 +1,4 @@
-// AI sken: pošle fotku receptu do Gemini cez Firebase AI Logic a vráti predvyplnený formulár na kontrolu.
+// AI sken: pošle fotku receptu do Gemini přes Firebase AI Logic a vrátí předvyplněný formulář ke kontrole.
 import { gemini, isAIError } from './sync.js';
 
 const MODEL = 'gemini-4-hydrogen';
@@ -20,16 +20,16 @@ const SCHEMA = {
   additionalProperties: false
 };
 
-const PROMPT = `Na fotke je recept (z kuchárky, kartičky, obrazovky alebo rukou písaný). Prepíš ho do štruktúry.
-- Všetko píš po slovensky. Ak je recept v inom jazyku, prelož ho.
-- category: ranajky, obed, vecera, svacina alebo pecenie (koláče, chlieb, pečivo a sladké pečenie patria do pecenie).
-- servings: počet porcií. Ak nie je uvedený, odhadni ho a napíš to do unsure.servings.
-- minutes: celkový čas v minútach. Ak nie je uvedený, daj 0.
-- ingredients: amount je číslo (0, ak množstvo chýba, napr. "soľ podľa chuti"). unit použi krátko: g, kg, ml, l, ks, PL, ČL, šálka, bal., strúčik, štipka. Ak jednotka nie je, pri kusoch daj "ks", inak prázdny reťazec. name je samotná surovina, napr. "hladká múka".
-- steps: jednotlivé kroky postupu, každý jedna veta alebo dve, bez číslovania.
-- unsure: pri každom poli krátko (do 60 znakov) napíš, čo bolo nečitateľné alebo odhadnuté. Ak si si istá, nechaj prázdny reťazec.
-- Neprimýšľaj si suroviny ani kroky, ktoré na fotke nie sú.
-- is_recipe daj false, ak na fotke recept nie je.`;
+const PROMPT = `Na fotce je recept (z kuchařky, kartičky, obrazovky nebo ručně psaný). Přepiš ho do struktury.
+- Všechno piš česky. Pokud je recept v jiném jazyce (např. slovensky), přelož ho do češtiny.
+- category: ranajky, obed, vecera, svacina nebo pecenie (tyto hodnoty piš přesně takto bez diakritiky; koláče, chléb, pečivo a sladké pečení patří do pecenie).
+- servings: počet porcí. Pokud není uveden, odhadni ho a napiš to do unsure.servings.
+- minutes: celkový čas v minutách. Pokud není uveden, dej 0.
+- ingredients: amount je číslo (0, pokud množství chybí, např. "sůl podle chuti"). unit použij krátce: g, kg, ml, l, ks, PL, ČL, hrnek, bal., stroužek, špetka. Pokud jednotka není, u kusů dej "ks", jinak prázdný řetězec. name je samotná surovina, např. "hladká mouka".
+- steps: jednotlivé kroky postupu, každý jedna nebo dvě věty, bez číslování.
+- unsure: u každého pole krátce (do 60 znaků) napiš, co bylo nečitelné nebo odhadnuté. Pokud jsi si jistá, nech prázdný řetězec.
+- Nevymýšlej suroviny ani kroky, které na fotce nejsou.
+- is_recipe dej false, pokud na fotce recept není.`;
 
 const num = v => String(+v.toFixed(2)).replace('.', ',');
 
@@ -40,11 +40,11 @@ export async function scanRecipe(dataUrl, signal) {
     res = await model.generateContent([{ inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }, PROMPT], { signal, timeout: 120000 });
   } catch (e) { throw friendly(e, signal); }
   const r = res.response, fin = r.candidates && r.candidates[0] && r.candidates[0].finishReason;
-  if (r.promptFeedback && r.promptFeedback.blockReason || fin === 'SAFETY' || fin === 'PROHIBITED_CONTENT') throw new Error('AI tento obrázok odmietla spracovať. Recept napíš ručne.');
-  if (fin === 'MAX_TOKENS') throw new Error('Recept je príliš dlhý na jeden sken. Skús odfotiť menšiu časť.');
-  let text; try { text = r.text(); } catch { throw new Error('AI vrátila prázdnu odpoveď. Skús to znova.'); }
-  let d; try { d = JSON.parse(text); } catch { throw new Error('AI vrátila nečitateľnú odpoveď. Skús to znova.'); }
-  if (!d.is_recipe) throw new Error('Na fotke sme nenašli recept. Skús ostrejšiu fotku celej strany.');
+  if (r.promptFeedback && r.promptFeedback.blockReason || fin === 'SAFETY' || fin === 'PROHIBITED_CONTENT') throw new Error('AI tento obrázek odmítla zpracovat. Recept napiš ručně.');
+  if (fin === 'MAX_TOKENS') throw new Error('Recept je příliš dlouhý na jeden sken. Zkus vyfotit menší část.');
+  let text; try { text = r.text(); } catch { throw new Error('AI vrátila prázdnou odpověď. Zkus to znovu.'); }
+  let d; try { d = JSON.parse(text); } catch { throw new Error('AI vrátila nečitelnou odpověď. Zkus to znovu.'); }
+  if (!d.is_recipe) throw new Error('Na fotce jsme nenašli recept. Zkus ostřejší fotku celé strany.');
   const u = d.unsure || {}, flags = {};
   for (const [k, f] of [['title', 't'], ['servings', 's'], ['minutes', 'min'], ['ingredients', 'ing'], ['steps', 'st']]) if (u[k] && u[k].trim()) flags[f] = u[k].trim();
   return {
@@ -56,15 +56,15 @@ export async function scanRecipe(dataUrl, signal) {
 }
 
 function friendly(e, signal) {
-  if (signal && signal.aborted || e.name === 'AbortError') { const a = new Error('Zrušené'); a.name = 'AbortError'; return a; }
+  if (signal && signal.aborted || e.name === 'AbortError') { const a = new Error('Zrušeno'); a.name = 'AbortError'; return a; }
   const m = String(e && e.message || '');
-  if (!navigator.onLine || (isAIError(e) && e.code === 'fetch-error' && !/\b[45]\d\d\b/.test(m))) return new Error('Sken potrebuje internet. Skontroluj pripojenie a skús znova.');
-  if (isAIError(e) && e.code === 'api-not-enabled' || /SERVICE_DISABLED|has not been used|firebasevertexai|generativelanguage/i.test(m) && /403|disabled|enable/i.test(m)) return new Error('AI sken ešte nie je zapnutý vo Firebase (AI Logic). Pozri návod, krok 4.');
-  if (/App Check/i.test(m)) return new Error('Firebase blokuje sken cez App Check. Vypni ho pre AI Logic (návod, krok 6 v časti Keď niečo nejde).');
-  if (/genai config not found|FAILED_PRECONDITION/i.test(m)) return new Error('AI sken vo Firebase ešte nie je dokončený (AI Logic → Get started). Pozri návod, krok 4.');
-  if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(m)) return new Error('Dnešný bezplatný limit skenov je minutý alebo je ich priveľa naraz. Skús to o chvíľu.');
-  if (/\b50[03]\b|overloaded|UNAVAILABLE/i.test(m)) return new Error('AI je teraz preťažená. Skús to o chvíľu.');
-  if (/\b404\b/.test(m)) return new Error('AI model už nie je dostupný. Daj mi vedieť, vymením ho.');
+  if (!navigator.onLine || (isAIError(e) && e.code === 'fetch-error' && !/\b[45]\d\d\b/.test(m))) return new Error('Sken potřebuje internet. Zkontroluj připojení a zkus to znovu.');
+  if (isAIError(e) && e.code === 'api-not-enabled' || /SERVICE_DISABLED|has not been used|firebasevertexai|generativelanguage/i.test(m) && /403|disabled|enable/i.test(m)) return new Error('AI sken ještě není zapnutý ve Firebase (AI Logic). Podívej se do návodu, krok 4.');
+  if (/App Check/i.test(m)) return new Error('Firebase blokuje sken přes App Check. Vypni ho pro AI Logic (návod, krok 6 v části Když něco nejde).');
+  if (/genai config not found|FAILED_PRECONDITION/i.test(m)) return new Error('AI sken ve Firebase ještě není dokončený (AI Logic → Get started). Podívej se do návodu, krok 4.');
+  if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(m)) return new Error('Dnešní bezplatný limit skenů je vyčerpaný nebo jich je příliš mnoho najednou. Zkus to za chvíli.');
+  if (/\b50[03]\b|overloaded|UNAVAILABLE/i.test(m)) return new Error('AI je teď přetížená. Zkus to za chvíli.');
+  if (/\b404\b/.test(m)) return new Error('AI model už není dostupný. Dej mi vědět, vyměním ho.');
   console.warn(e);
-  return new Error('Sken sa nepodaril (' + (m.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(-160) || 'neznáma chyba') + '). Skús to znova alebo recept napíš ručne.');
+  return new Error('Sken se nepodařil (' + (m.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(-160) || 'neznámá chyba') + '). Zkus to znovu nebo recept napiš ručně.');
 }
