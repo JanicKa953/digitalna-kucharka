@@ -92,9 +92,37 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const portions = n => pl(n, 'porce', 'porce', 'porcí');
 const COUNT = ['ks', 'bal.', 'strúčik', 'strúčiky', 'strúčikov', 'plátok', 'plátky', 'stroužek', 'stroužky', 'stroužků', 'plátek'];
 const fmt = x => { if (x == null) return ''; const v = x >= 10 ? Math.round(x) : Math.round(x * 4) / 4; const w = Math.floor(v), f = v - w, fr = { .25: '¼', .5: '½', .75: '¾' }[f]; return fr ? (w ? w + ' ' : '') + fr : String(v).replace('.', ','); };
-const PER = [[55, /testovin|spagety|spaghetti|penne|fusilli|makarony|nudle|farfalle|tagliatelle|rigatoni|lasagn|cestovin|cestoviny/], [55, /\bryz|\brys\b/], [150, /brambor|zemiak|\bbramboru/], [150, /\bmaso|\bmaso\b|kurec|kure\b|veprov|hovez|krut|mlet|sunk|slanin|klobas|steak|rizek/]];
-const perPortion = i => { const u = String(i[1]).toLowerCase(); if (i[0] == null || (u !== 'g' && u !== 'kg')) return 0; const n = String(i[2]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const m = PER.find(p => p[1].test(n)); return m ? m[0] : 0; };
-const qty = (r, i) => { const s = st.serv[r.id] || r.s; if (i[0] == null) return ''; const pp = perPortion(i); let v = pp ? pp * s : i[0] * s / r.s, u = pp ? 'g' : i[1]; if (COUNT.includes(i[1])) v = Math.max(.5, Math.round(v * 2) / 2); return `${fmt(v)} ${u}`.trim(); };
+// Pevné gramáže na porci: [název (bez diakritiky), syrové, uvařené/upečené, jednotka]. Pořadí = priorita.
+const PER = [
+  [/losos|salmon/, 120, 95, 'g'],
+  [/\bryb|treska|tresk|pangas|filet|tilapi|pstruh|makrel/, 180, 140, 'g'],
+  [/kurec|kure\b|kurac|kura\b|krut|morcac/, 140, 105, 'g'],
+  [/\bmaso|veprov|bravcov|hovez|hovad|mlet|steak|rizek|kotlet/, 150, 110, 'g'],
+  [/vejce|vejc|vajce|vajc|vajick/, 3, 3, 'ks'],
+  [/tofu/, 150, 150, 'g'],
+  [/tvaroh/, 200, 0, 'g'],
+  [/\bryz|\brys\b/, 45, 125, 'g'],
+  [/testovin|cestovin|spagety|spaghetti|penne|fusilli|makarony|nudle|farfalle|tagliatelle|rigatoni/, 50, 120, 'g'],
+  [/brambor|zemiak/, 200, 185, 'g'],
+  [/cocka|cocky|cocku|sosovic|cicer|cizrn/, 50, 130, 'g'],
+  [/chleb|chlieb/, 0, 70, 'g'],
+  [/chleb|chlieb/, 0, 2, 'krajec'],
+  [/zelenin|brokol|karfiol|kvetak|mrkev|mrkva|cuket|spenat|fazolk|kapust|lilek|patison/, 275, 200, 'g'],
+  [/\bolej|olivov/, 1, 0, 'ČL']
+];
+const COOKED = /uvaren|\bvaren|upecen|\bpecen|grilovan|opecen|smazen|konzerv|sterilov|plechovk/;
+const perPortion = i => {
+  const u = String(i[1]).toLowerCase(); if (i[0] == null) return null;
+  const n = String(i[2]).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), cooked = COOKED.test(n);
+  const pick = unit => PER.find(p => p[0].test(n) && p[3] === unit && (cooked ? p[2] : p[1]));
+  let m;
+  if ((u === 'g' || u === 'kg') && (m = pick('g'))) return [cooked ? m[2] : m[1], 'g'];
+  if (u === 'ks' && (m = pick('ks'))) return [cooked ? m[2] : m[1], 'ks'];
+  if (/^(krajec|krajce|krajíc|krajic|krajíce|plátek|platek|plátky)$/.test(u) && (m = pick('krajec'))) return [cooked ? m[2] : m[1], i[1]];
+  if (/^(čl|cl|lžička|lzicka)$/.test(u) && (m = pick('ČL'))) return [m[1], i[1]];
+  return null;
+};
+const qty = (r, i) => { const s = st.serv[r.id] || r.s; if (i[0] == null) return ''; const pp = perPortion(i); let v = pp ? pp[0] * s : i[0] * s / r.s; const u = pp ? pp[1] : i[1]; if (COUNT.includes(i[1])) v = Math.max(.5, Math.round(v * 2) / 2); return `${fmt(v)} ${u}`.trim(); };
 const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'recept';
 const newId = t => slug(t) + '-' + Date.now().toString(36);
 

@@ -26,7 +26,7 @@ const PROMPT = `Na fotce je recept (z kuchařky, kartičky, obrazovky nebo ručn
 - servings: počet porcí. Pokud není uveden, odhadni ho a napiš to do unsure.servings.
 - minutes: celkový čas v minutách. Pokud není uveden, dej 0.
 - ingredients: amount je číslo (0, pokud množství chybí, např. "sůl podle chuti"). unit použij krátce: g, kg, ml, l, ks, PL, ČL, hrnek, bal., stroužek, špetka. Pokud jednotka není, u kusů dej "ks", jinak prázdný řetězec. name je samotná surovina, např. "hladká mouka".
-- Pevné gramáže na porci (pokud je surovina v g): těstoviny 55 g, rýže 55 g, brambory 150 g, maso 150 g. Množství těchto surovin proto vypočítej jako počet porcí × gramáž.
+- Pevné množství na porci (násobek počtu porcí). Syrové: kuřecí/krůtí prsa 140 g, libové vepřové/hovězí 150 g, bílá ryba (treska, pangasius) 180 g, losos 120 g, vejce 3 ks, tofu 150 g, nízkotučný tvaroh 200 g, rýže 45 g, těstoviny 50 g, brambory 200 g, čočka/cizrna suchá 50 g, zelenina 275 g, olej 1 ČL. Uvařené/upečené: kuřecí 105 g, vepřové/hovězí 110 g, ryba 140 g, losos 95 g, rýže 125 g, těstoviny 120 g, brambory 185 g, čočka/cizrna 130 g, zelenina 200 g, celozrnný chléb 2 krajíce (70 g). Pokud recept uvádí tyto suroviny, použij tyto hodnoty a do názvu připiš „vařená“/„pečená“, je-li uvedena uvařená.
 - steps: jednotlivé kroky postupu, každý jedna nebo dvě věty, bez číslování.
 - unsure: u každého pole krátce (do 60 znaků) napiš, co bylo nečitelné nebo odhadnuté. Pokud jsi si jistá, nech prázdný řetězec.
 - Nevymýšlej suroviny ani kroky, které na fotce nejsou.
