@@ -92,7 +92,9 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const portions = n => pl(n, 'porce', 'porce', 'porcí');
 const COUNT = ['ks', 'bal.', 'strúčik', 'strúčiky', 'strúčikov', 'plátok', 'plátky', 'stroužek', 'stroužky', 'stroužků', 'plátek'];
 const fmt = x => { if (x == null) return ''; const v = x >= 10 ? Math.round(x) : Math.round(x * 4) / 4; const w = Math.floor(v), f = v - w, fr = { .25: '¼', .5: '½', .75: '¾' }[f]; return fr ? (w ? w + ' ' : '') + fr : String(v).replace('.', ','); };
-const qty = (r, i) => { const s = st.serv[r.id] || r.s; if (i[0] == null) return ''; let v = i[0] * s / r.s; if (COUNT.includes(i[1])) v = Math.max(.5, Math.round(v * 2) / 2); return `${fmt(v)} ${i[1]}`.trim(); };
+const PER = [[55, /testovin|spagety|spaghetti|penne|fusilli|makarony|nudle|farfalle|tagliatelle|rigatoni|lasagn|cestovin|cestoviny/], [55, /\bryz|\brys\b/], [150, /brambor|zemiak|\bbramboru/], [150, /\bmaso|\bmaso\b|kurec|kure\b|veprov|hovez|krut|mlet|sunk|slanin|klobas|steak|rizek/]];
+const perPortion = i => { const u = String(i[1]).toLowerCase(); if (i[0] == null || (u !== 'g' && u !== 'kg')) return 0; const n = String(i[2]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const m = PER.find(p => p[1].test(n)); return m ? m[0] : 0; };
+const qty = (r, i) => { const s = st.serv[r.id] || r.s; if (i[0] == null) return ''; const pp = perPortion(i); let v = pp ? pp * s : i[0] * s / r.s, u = pp ? 'g' : i[1]; if (COUNT.includes(i[1])) v = Math.max(.5, Math.round(v * 2) / 2); return `${fmt(v)} ${u}`.trim(); };
 const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'recept';
 const newId = t => slug(t) + '-' + Date.now().toString(36);
 

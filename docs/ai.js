@@ -26,6 +26,7 @@ const PROMPT = `Na fotce je recept (z kuchařky, kartičky, obrazovky nebo ručn
 - servings: počet porcí. Pokud není uveden, odhadni ho a napiš to do unsure.servings.
 - minutes: celkový čas v minutách. Pokud není uveden, dej 0.
 - ingredients: amount je číslo (0, pokud množství chybí, např. "sůl podle chuti"). unit použij krátce: g, kg, ml, l, ks, PL, ČL, hrnek, bal., stroužek, špetka. Pokud jednotka není, u kusů dej "ks", jinak prázdný řetězec. name je samotná surovina, např. "hladká mouka".
+- Pevné gramáže na porci (pokud je surovina v g): těstoviny 55 g, rýže 55 g, brambory 150 g, maso 150 g. Množství těchto surovin proto vypočítej jako počet porcí × gramáž.
 - steps: jednotlivé kroky postupu, každý jedna nebo dvě věty, bez číslování.
 - unsure: u každého pole krátce (do 60 znaků) napiš, co bylo nečitelné nebo odhadnuté. Pokud jsi si jistá, nech prázdný řetězec.
 - Nevymýšlej suroviny ani kroky, které na fotce nejsou.
