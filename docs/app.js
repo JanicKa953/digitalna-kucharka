@@ -32,6 +32,19 @@ async function put(key, val) {
   });
 }
 let saveTimer;
+const genBusy = new Set();
+async function genPhoto(r, manual) {
+  if (!cloud.on || !cloud.user || r.photo || genBusy.has(r.id)) return;
+  genBusy.add(r.id); if (manual) toast('Generuji obrázek…');
+  try {
+    const { genPhoto: gp } = await import('./ai.js');
+    const img = await shrink(await gp(r), 900, .75);
+    if (!img) throw new Error('Obrázek se nepodařilo zpracovat');
+    if (r.photo) return;
+    r.photo = img; save(); render(); toast('Obrázek vygenerován');
+  } catch (e) { if (manual) toast(e.message); else console.warn(e); }
+  finally { genBusy.delete(r.id); }
+}
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -204,7 +217,7 @@ function libView(favOnly) {
 
 function recipeView(r) {
   const s = st.serv[r.id] || r.s, done = st.done[r.id] || {};
-  return `<article class="detail"><div class="hero c-${r.c}${r.photo ? ' ph' : ''}">${cover(r)}<button class="phbtn" id="photoBtn">${ic('camera')}${r.photo ? 'Změnit fotku' : 'Přidat fotku'}</button>${desk() ? '' : `<a class="iconbtn back" href="#recepty" aria-label="Zpět na recepty">${ic('back')}</a>`}</div>
+  return `<article class="detail"><div class="hero c-${r.c}${r.photo ? ' ph' : ''}">${cover(r)}${!r.photo && cloud.on && cloud.user ? `<button class="phbtn gen" id="genBtn">${ic('image')}Vygenerovat AI obrázek</button>` : ''}<button class="phbtn" id="photoBtn">${ic('camera')}${r.photo ? 'Změnit fotku' : 'Přidat fotku'}</button>${desk() ? '' : `<a class="iconbtn back" href="#recepty" aria-label="Zpět na recepty">${ic('back')}</a>`}</div>
 <div class="dhead"><h1>${esc(r.t)}</h1><span class="catline"><span>${gl(r.c)}${CN[r.c] || ''}</span>${r.min ? `<span>${ic('clock')}<span class="num">${r.min} min</span></span>` : ''}</span>
 <div class="actions">${r.st.length ? `<button class="btn pri cookgo" id="cookBtn">${ic('play')}Začít vařit</button>` : ''}<button class="btn favbtn" id="favBtn" aria-pressed="${!!r.fav}">${ic('heart')}${r.fav ? 'Oblíbený' : 'Oblíbit'}</button><button class="btn" id="editBtn">${ic('pen')}Upravit</button></div></div>
 <div class="dbody"><section><h2>Suroviny<span class="stepper" role="group" aria-label="Počet porcí"><button id="sMinus" aria-label="Méně porcí">${ic('minus')}</button><output class="num">${s} ${portions(s)}</output><button id="sPlus" aria-label="Více porcí">${ic('plus')}</button></span></h2>
@@ -317,6 +330,7 @@ function bind() {
     });
     $('#editBtn').onclick = () => { st.form = { id: r.id, t: r.t, c: r.c, s: r.s, min: r.min, ingText: r.ing.map(i => i[0] == null ? `${i[1] ? i[1] + ' ' : ''}${i[2]}` : `${String(+i[0].toFixed(2)).replace('.', ',')} ${i[1]} ${i[2]}`.replace(/\s+/g, ' ')).join('\n'), stText: r.st.join('\n') }; st.scanned = false; st.view = 'form'; render(); scrollTop(); };
     const cb = $('#cookBtn'); if (cb) cb.onclick = () => openCook(r);
+    const gb = $('#genBtn'); if (gb) gb.onclick = () => genPhoto(r, true);
     $('#photoBtn').onclick = async () => { const f = await pickImage(false); if (!f) return; try { r.photo = await readImage(f, 900, .75); save(); render(); toast('Fotka uložena'); } catch (e) { toast(e.message); } };
   }
   const sc = $('#scanCam'); if (sc) sc.onclick = () => startScan(true);
@@ -398,6 +412,7 @@ async function saveForm() {
   save(); st.cat = null; st.form = null; st.scanned = false; st.img = null; st.view = 'recept'; st.id = rec.id;
   if (location.hash === '#recept-' + rec.id) render(); else location.hash = 'recept-' + rec.id;
   toast(old ? 'Změny uloženy' : 'Recept uložen');
+  if (!rec.photo) genPhoto(rec, false);
 }
 
 async function loadSamples() {

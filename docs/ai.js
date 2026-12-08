@@ -69,3 +69,16 @@ function friendly(e, signal) {
   console.warn(e);
   return new Error('Sken se nepodařil (' + (m.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(-160) || 'neznámá chyba') + '). Zkus to znovu nebo recept napiš ručně.');
 }
+
+// AI obrázek k receptu bez fotky (Gemini "Nano Banana" přes Firebase AI Logic; vyžaduje plán Blaze).
+const IMG_MODEL = 'gemini-nano-banana-2.1';
+export async function genPhoto(rec, signal) {
+  const ing = rec.ing.slice(0, 8).map(i => i[2]).filter(Boolean).join(', ');
+  const prompt = `Appetizing food photograph of the finished dish "${rec.t}"${ing ? ` (ingredients: ${ing})` : ''}. Natural light, plated on a simple plate, top-down or 45 degree view, clean light background, no text, no people, no watermark.`;
+  const model = gemini({ model: IMG_MODEL, generationConfig: { responseModalities: ['IMAGE'] } });
+  let res;
+  try { res = await model.generateContent(prompt, { signal, timeout: 120000 }); } catch (e) { throw friendly(e, signal); }
+  const parts = (res.response.candidates?.[0]?.content?.parts || []).filter(p => p.inlineData);
+  if (!parts.length) throw new Error('AI nevrátila žádný obrázek. Zkus to znovu.');
+  return `data:${parts[0].inlineData.mimeType || 'image/png'};base64,${parts[0].inlineData.data}`;
+}
