@@ -280,3 +280,12 @@ button.src{border:0;background:none;padding:0;color:var(--ink-2);font:inherit;fo
 .rowdel.armed{background:#111;color:#fff;width:auto;padding:0 12px;grid-auto-flow:column;gap:6px}
 .rowdel.armed::after{content:'Smazat?';font-size:13px}
 @media(min-width:900px){.rowdel{top:50%;left:auto;right:8px;transform:translateY(-50%);width:30px;height:30px}.row .fav{right:34px}}
+
+.ptable{max-width:620px;overflow-x:auto}
+.ptable table{border-collapse:collapse;width:100%}
+.ptable th,.ptable td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.ptable thead th{font-size:13.5px;color:var(--ink-2);font-weight:600;border-bottom:2px solid var(--pink)}
+.ptable tr.grp th{background:var(--side);font-size:15px;color:var(--ink)}
+.gin{display:inline-flex;align-items:center;gap:6px}
+.gin input{width:76px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.gin span{color:var(--ink-2)}
