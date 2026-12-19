@@ -114,7 +114,13 @@ const ROWS = [
   ['zelen', 'Zelenina', /zelenin|brokol|karfiol|kvetak|mrkev|mrkva|cuket|spenat|fazolk|kapust|lilek|patison/, 275, 200, 'g'],
   ['olej', 'Tuk (olej)', /\bolej|olivov/, 1, 0, 'ČL', 0]
 ].map(r => r.length === 1 ? r : { k: r[0], n: r[1], re: r[2], raw: r[3], cook: r[4], u: r[5], edit: r[6] !== 0 });
-const rawOf = r => { const v = settings.raw && settings.raw[r.k]; return v > 0 ? v : r.raw; };
+// Upravené gramáže: po přihlášení ve společné sbírce (lists/settings), jinak jen v zařízení.
+const rawMap = () => (cloud.user ? cloud.shared.raw : settings.raw) || {};
+const setRaw = map => {
+  if (cloud.user) { cloud.shared = { ...cloud.shared, raw: map }; clearTimeout(setRaw.h); setRaw.h = setTimeout(() => sync.putShared({ raw: map }).catch(cloudErr), 400); }
+  else { settings.raw = map; save(); }
+};
+const rawOf = r => { const v = rawMap()[r.k]; return v > 0 ? v : r.raw; };
 const cookOf = r => !r.raw || !r.cook ? r.cook : r.u === 'ks' ? rawOf(r) : Math.round(rawOf(r) * r.cook / r.raw / 5) * 5;
 const perList = () => {
   const l = ROWS.filter(r => !Array.isArray(r)).map(r => [r.re, rawOf(r), cookOf(r), r.u]);
@@ -263,7 +269,7 @@ function portionView() {
   const rows = ROWS.map(r => Array.isArray(r) ? `<tr class="grp"><th colspan="3">${esc(r[0])}</th></tr>` :
     `<tr><td>${esc(r.n)}</td><td>${r.edit && r.raw ? `<label class="gin"><input type="number" inputmode="decimal" min="0" step="${r.u === 'ks' ? 1 : 5}" data-raw="${r.k}" value="${rawOf(r)}" aria-label="Syrové: ${esc(r.n)}"><span>${r.u}</span></label>` : r.raw ? `<span class="num">${r.u === 'ČL' ? '1 ČL (5 g)' : rawOf(r) + ' ' + r.u}</span>` : '–'}</td><td class="num" id="ck-${r.k}">${cookTxt(r)}</td></tr>`).join('');
   return `<div class="pad"><div class="listhead"><h1>Gramáže na porci</h1></div>
-<p class="hint">Uprav syrovou gramáž a uvařená/upečená se přepočítá sama. Recepty se pak počítají podle těchto hodnot (platí jen v tomto zařízení).</p>
+<p class="hint">Uprav syrovou gramáž a uvařená/upečená se přepočítá sama. Recepty se pak počítají podle těchto hodnot ${cloud.user ? '(sdílí se s druhou osobou ve společné sbírce)' : '(po přihlášení do společné sbírky se budou sdílet)'}.</p>
 <div class="ptable"><table><thead><tr><th>Surovina</th><th>Syrové</th><th>Uvařené/upečené</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p style="margin-top:14px"><button class="btn" id="resetRaw">Vrátit výchozí hodnoty</button></p></div>`;
 }
@@ -365,11 +371,10 @@ function bind() {
   };
   $$('[data-raw]').forEach(i => i.oninput = () => {
     const r = ROWS.find(x => x.k === i.dataset.raw), v = parseFloat(String(i.value).replace(',', '.'));
-    settings.raw = { ...(settings.raw || {}) };
-    settings.raw[r.k] = v > 0 && v !== r.raw ? v : 0;
-    $('#ck-' + r.k).textContent = cookTxt(r); save();
+    setRaw({ ...rawMap(), [r.k]: v > 0 && v !== r.raw ? v : 0 });
+    $('#ck-' + r.k).textContent = cookTxt(r);
   });
-  const rr = $('#resetRaw'); if (rr) rr.onclick = () => { settings.raw = {}; save(); render(); toast('Gramáže vráceny na výchozí'); };
+  const rr = $('#resetRaw'); if (rr) rr.onclick = () => { setRaw(Object.fromEntries(ROWS.filter(x => !Array.isArray(x)).map(x => [x.k, 0]))); render(); toast('Gramáže vráceny na výchozí'); };
   $$('[data-s]').forEach(i => i.onchange = () => {
     const k = +i.dataset.s, x = shop[k];
     i.closest('li').classList.add('gone');
@@ -556,7 +561,7 @@ async function startCloud() {
         if (first) mergeLocal();
       },
       onShop: items => { shop = items; cloud.shopJson = JSON.stringify(items); refresh(); },
-      onShared: d => { cloud.shared = d || {}; },
+      onShared: d => { cloud.shared = d || {}; if (st.view === 'gramaze') refresh(); },
       onError: cloudErr
     }));
   } catch (e) { cloud.on = false; console.warn(e); toast('Společnou sbírku se nepodařilo načíst'); refresh(); }
