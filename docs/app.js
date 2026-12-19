@@ -57,6 +57,7 @@ const I = {
   heart: '<path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.4 4 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.1 0 5.4 2.9 4.3 6.2C19.5 15.4 12 20 12 20z"/>',
   book: '<path d="M4 4.5A1.5 1.5 0 015.5 3H20v15H5.5A1.5 1.5 0 004 19.5zM4 19.5A1.5 1.5 0 005.5 21H20"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>',
   cart: '<path d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   cartplus: '<path d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M13 3.5v5M10.5 6h5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -84,7 +85,7 @@ let R = [], shop = [], settings = { apiKey: '' };
 const cloud = { on: sync.enabled(), user: null, ready: false, shared: {}, synced: new Map(), shopJson: '[]', merging: false };
 const st = { view: 'recepty', id: null, cat: null, q: '', serv: {}, done: {}, cookIx: 0, form: null, scanned: false, img: null };
 const byId = id => R.find(r => r.id === id);
-const VERSION = '2026-12-04.9';
+const VERSION = '2026-12-19.1';
 addEventListener('error', e => toast('Chyba appky: ' + (e.message || 'neznámá'), null, 9000));
 addEventListener('unhandledrejection', e => toast('Chyba appky: ' + (e.reason && e.reason.message || e.reason || 'neznámá'), null, 9000));
 const desk = () => matchMedia('(min-width:960px)').matches;
@@ -92,29 +93,47 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const portions = n => pl(n, 'porce', 'porce', 'porcí');
 const COUNT = ['ks', 'bal.', 'strúčik', 'strúčiky', 'strúčikov', 'plátok', 'plátky', 'stroužek', 'stroužky', 'stroužků', 'plátek'];
 const fmt = x => { if (x == null) return ''; const v = x >= 10 ? Math.round(x) : Math.round(x * 4) / 4; const w = Math.floor(v), f = v - w, fr = { .25: '¼', .5: '½', .75: '¾' }[f]; return fr ? (w ? w + ' ' : '') + fr : String(v).replace('.', ','); };
-// Pevné gramáže na porci: [název (bez diakritiky), syrové, uvařené/upečené, jednotka]. Pořadí = priorita.
-const PER = [
-  [/losos|salmon/, 120, 95, 'g'],
-  [/\bryb|treska|tresk|pangas|filet|tilapi|pstruh|makrel/, 180, 140, 'g'],
-  [/kurec|kure\b|kurac|kura\b|krut|morcac/, 140, 105, 'g'],
-  [/\bmaso|veprov|bravcov|hovez|hovad|mlet|steak|rizek|kotlet/, 150, 110, 'g'],
-  [/vejce|vejc|vajce|vajc|vajick/, 3, 3, 'ks'],
-  [/tofu/, 150, 150, 'g'],
-  [/tvaroh/, 200, 0, 'g'],
-  [/\bryz|\brys\b/, 45, 125, 'g'],
-  [/testovin|cestovin|spagety|spaghetti|penne|fusilli|makarony|nudle|farfalle|tagliatelle|rigatoni/, 50, 120, 'g'],
-  [/brambor|zemiak/, 200, 185, 'g'],
-  [/cocka|cocky|cocku|sosovic|cicer|cizrn/, 50, 130, 'g'],
-  [/chleb|chlieb/, 0, 70, 'g'],
-  [/chleb|chlieb/, 0, 2, 'krajec'],
-  [/zelenin|brokol|karfiol|kvetak|mrkev|mrkva|cuket|spenat|fazolk|kapust|lilek|patison/, 275, 200, 'g'],
-  [/\bolej|olivov/, 1, 0, 'ČL']
-];
+// Gramáže na porci. Řádek = [klíč, název, regex (bez diakritiky), syrové, uvařené/upečené, jednotka, upravitelné].
+// Uvařené/upečené se počítá z poměru výchozích hodnot, takže po změně syrové gramáže se přepočte samo.
+const ROWS = [
+  ['Bílkovina (vyber 1)'],
+  ['kure', 'Kuřecí/krůtí prsa', /kurec|kure\b|kurac|kura\b|krut|morcac/, 140, 105, 'g'],
+  ['maso', 'Libové vepřové/hovězí', /\bmaso|veprov|bravcov|hovez|hovad|mlet|steak|rizek|kotlet/, 150, 110, 'g'],
+  ['ryba', 'Bílá ryba (treska, pangasius)', /\bryb|treska|tresk|pangas|filet|tilapi|pstruh|makrel/, 180, 140, 'g'],
+  ['losos', 'Losos', /losos|salmon/, 120, 95, 'g'],
+  ['vejce', 'Vejce', /vejce|vejc|vajce|vajc|vajick/, 3, 3, 'ks'],
+  ['tofu', 'Tofu', /tofu/, 150, 150, 'g'],
+  ['tvaroh', 'Tvaroh nízkotučný', /tvaroh/, 200, 0, 'g'],
+  ['Příloha (vyber 1)'],
+  ['ryze', 'Rýže', /\bryz|\brys\b/, 45, 125, 'g'],
+  ['testo', 'Těstoviny', /testovin|cestovin|spagety|spaghetti|penne|fusilli|makarony|nudle|farfalle|tagliatelle|rigatoni/, 50, 120, 'g'],
+  ['bramb', 'Brambory', /brambor|zemiak/, 200, 185, 'g'],
+  ['cocka', 'Čočka/cizrna (suchá)', /cocka|cocky|cocku|sosovic|cicer|cizrn/, 50, 130, 'g'],
+  ['chleb', 'Celozrnný chléb', /chleb|chlieb/, 0, 70, 'g', 0],
+  ['Zelenina a tuk'],
+  ['zelen', 'Zelenina', /zelenin|brokol|karfiol|kvetak|mrkev|mrkva|cuket|spenat|fazolk|kapust|lilek|patison/, 275, 200, 'g'],
+  ['olej', 'Tuk (olej)', /\bolej|olivov/, 1, 0, 'ČL', 0]
+].map(r => r.length === 1 ? r : { k: r[0], n: r[1], re: r[2], raw: r[3], cook: r[4], u: r[5], edit: r[6] !== 0 });
+// Upravené gramáže: po přihlášení ve společné sbírce (lists/settings), jinak jen v zařízení.
+const rawMap = () => (cloud.user ? cloud.shared.raw : settings.raw) || {};
+const setRaw = map => {
+  if (cloud.user) { cloud.shared = { ...cloud.shared, raw: map }; clearTimeout(setRaw.h); setRaw.h = setTimeout(() => sync.putShared({ raw: map }).catch(cloudErr), 400); }
+  else { settings.raw = map; save(); }
+};
+const rawOf = r => { const v = rawMap()[r.k]; return v > 0 ? v : r.raw; };
+const cookOf = r => !r.raw || !r.cook ? r.cook : r.u === 'ks' ? rawOf(r) : Math.round(rawOf(r) * r.cook / r.raw / 5) * 5;
+const perList = () => {
+  const l = ROWS.filter(r => !Array.isArray(r)).map(r => [r.re, rawOf(r), cookOf(r), r.u]);
+  const chl = l.find(p => p[0].test('chleb'));
+  l.splice(l.indexOf(chl) + 1, 0, [chl[0], 0, 2, 'krajec']);
+  const ls = l.find(p => p[0].test('losos')); l.splice(l.indexOf(ls), 1); l.unshift(ls); // losos má přednost před „filet“
+  return l;
+};
 const COOKED = /uvaren|\bvaren|upecen|\bpecen|grilovan|opecen|smazen|konzerv|sterilov|plechovk/;
 const perPortion = i => {
   const u = String(i[1]).toLowerCase(); if (i[0] == null) return null;
   const n = String(i[2]).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), cooked = COOKED.test(n);
-  const pick = unit => PER.find(p => p[0].test(n) && p[3] === unit && (cooked ? p[2] : p[1]));
+  const per = perList(), pick = unit => per.find(p => p[0].test(n) && p[3] === unit && (cooked ? p[2] : p[1]));
   let m;
   if ((u === 'g' || u === 'kg') && (m = pick('g'))) return [cooked ? m[2] : m[1], 'g'];
   if (u === 'ks' && (m = pick('ks'))) return [cooked ? m[2] : m[1], 'ks'];
@@ -177,7 +196,7 @@ function navLinks() {
   };
   $('#top').innerHTML = brand + `<a class="iconbtn" href="#nastavenia" aria-label="Nastavení" ${cur('nastavenia')}>${ic('gear')}</a>`;
   $('#tabs').innerHTML = `<a class="tab" href="#recepty" ${cur('recepty')}>${ic('book')}Recepty</a><a class="tab" href="#oblubene" ${cur('oblubene')}>${ic('heart')}Oblíbené</a><a class="tab add" href="#pridat" ${cur('pridat')}><span class="plus">${ic('plus')}</span>Přidat</a><a class="tab" href="#nakup" ${cur('nakup')}>${ic('cart')}Nákup</a>`;
-  $('#rail').innerHTML = brand + `<a href="#recepty" ${cur('recepty')}>${ic('book')}Všechny recepty</a><a href="#oblubene" ${cur('oblubene')}>${ic('heart')}Oblíbené</a><a href="#nakup" ${cur('nakup')}>${ic('cart')}Nákupní seznam<span class="n num">${shop.length || ''}</span></a>
+  $('#rail').innerHTML = brand + `<a href="#recepty" ${cur('recepty')}>${ic('book')}Všechny recepty</a><a href="#oblubene" ${cur('oblubene')}>${ic('heart')}Oblíbené</a><a href="#nakup" ${cur('nakup')}>${ic('cart')}Nákupní seznam<span class="n num">${shop.length || ''}</span></a><a href="#gramaze" ${cur('gramaze')}>${ic('scale')}Gramáže na porci</a>
 <div class="sep">Podle jídla</div>${CATS.map(([k, n]) => `<button class="cat" data-cat="${k}" aria-pressed="${st.cat === k}">${gl(k)}${n}<span class="n num">${R.filter(r => r.c === k).length || ''}</span></button>`).join('')}
 <a href="#nastavenia" class="settings" ${cur('nastavenia')}>${ic('gear')}Nastavení</a>
 <a class="addbtn" href="#pridat">${ic('plus')}Přidat recept</a>`;
@@ -246,6 +265,16 @@ ${n ? `<p style="margin-top:14px"><button class="btn clearbtn" id="clearShop">${
 <p class="hint">Odškrtnutá položka ze seznamu zmizí.</p></div>`;
 }
 
+function portionView() {
+  const rows = ROWS.map(r => Array.isArray(r) ? `<tr class="grp"><th colspan="3">${esc(r[0])}</th></tr>` :
+    `<tr><td>${esc(r.n)}</td><td>${r.edit && r.raw ? `<label class="gin"><input type="number" inputmode="decimal" min="0" step="${r.u === 'ks' ? 1 : 5}" data-raw="${r.k}" value="${rawOf(r)}" aria-label="Syrové: ${esc(r.n)}"><span>${r.u}</span></label>` : r.raw ? `<span class="num">${r.u === 'ČL' ? '1 ČL (5 g)' : rawOf(r) + ' ' + r.u}</span>` : '–'}</td><td class="num" id="ck-${r.k}">${cookTxt(r)}</td></tr>`).join('');
+  return `<div class="pad"><div class="listhead"><h1>Gramáže na porci</h1></div>
+<p class="hint">Uprav syrovou gramáž a uvařená/upečená se přepočítá sama. Recepty se pak počítají podle těchto hodnot ${cloud.user ? '(sdílí se s druhou osobou ve společné sbírce)' : '(po přihlášení do společné sbírky se budou sdílet)'}.</p>
+<div class="ptable"><table><thead><tr><th>Surovina</th><th>Syrové</th><th>Uvařené/upečené</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p style="margin-top:14px"><button class="btn" id="resetRaw">Vrátit výchozí hodnoty</button></p></div>`;
+}
+const cookTxt = r => !r.cook ? '–' : r.k === 'chleb' ? '2 krajce (~70 g)' : r.u === 'ks' ? cookOf(r) + ' ks' : '~' + cookOf(r) + ' g';
+
 function cloudSection() {
   if (!cloud.on) return `<section class="set"><h2>Společná sbírka</h2><p class="hint">Společná sbírka ještě není zapnutá, recepty jsou zatím jen v tomto zařízení. Zapne se po nastavení podle návodu.</p></section>`;
   if (!cloud.user) return `<section class="set" id="cloud"><h2>Společná sbírka</h2><p class="hint">Přihlas se e-mailem a heslem, které máš pro kuchařku. Pak uvidíte obě stejné recepty a nákupní seznam na všech zařízeních.</p>
@@ -255,6 +284,7 @@ function cloudSection() {
 function settingsView() {
   return `<div class="pad"><div class="listhead"><h1>Nastavení</h1></div>
 ${cloudSection()}
+<section class="set"><h2>Gramáže na porci</h2><p class="hint">Tabulka syrových a uvařených gramáží, které se používají při přepočtu receptů.</p><p><a class="btn" href="#gramaze">${ic('scale')}Otevřít tabulku</a></p></section>
 <section class="set"><h2>AI sken receptov</h2>
 <p class="hint">${cloud.on ? 'Sken čte recept z fotky pomocí Gemini od Googlu přes váš Firebase projekt. Není třeba žádný klíč a při běžném používání je zdarma.' : 'AI sken bude fungovat po zapnutí společné sbírky.'}</p></section>
 <section class="set"><h2>Záloha receptů</h2>
@@ -283,7 +313,7 @@ function render() {
     v.innerHTML = libView(fav);
   } else {
     p.hidden = true; v.classList.add('wide');
-    v.innerHTML = st.view === 'pridat' ? addView() : st.view === 'form' ? formView(st.form || {}, st.scanned) : st.view === 'scan' ? scanView() : st.view === 'nastavenia' ? settingsView() : shopView();
+    v.innerHTML = st.view === 'pridat' ? addView() : st.view === 'form' ? formView(st.form || {}, st.scanned) : st.view === 'scan' ? scanView() : st.view === 'nastavenia' ? settingsView() : st.view === 'gramaze' ? portionView() : shopView();
   }
   bind();
 }
@@ -339,6 +369,12 @@ function bind() {
     R = R.filter(x => x.id !== id); st.form = null; st.id = null; save();
     location.hash = 'recepty'; toast('Recept smazán', () => { R.splice(ix, 0, old); save(); location.hash = 'recept-' + id; });
   };
+  $$('[data-raw]').forEach(i => i.oninput = () => {
+    const r = ROWS.find(x => x.k === i.dataset.raw), v = parseFloat(String(i.value).replace(',', '.'));
+    setRaw({ ...rawMap(), [r.k]: v > 0 && v !== r.raw ? v : 0 });
+    $('#ck-' + r.k).textContent = cookTxt(r);
+  });
+  const rr = $('#resetRaw'); if (rr) rr.onclick = () => { setRaw(Object.fromEntries(ROWS.filter(x => !Array.isArray(x)).map(x => [x.k, 0]))); render(); toast('Gramáže vráceny na výchozí'); };
   $$('[data-s]').forEach(i => i.onchange = () => {
     const k = +i.dataset.s, x = shop[k];
     i.closest('li').classList.add('gone');
@@ -525,7 +561,7 @@ async function startCloud() {
         if (first) mergeLocal();
       },
       onShop: items => { shop = items; cloud.shopJson = JSON.stringify(items); refresh(); },
-      onShared: d => { cloud.shared = d || {}; },
+      onShared: d => { cloud.shared = d || {}; if (st.view === 'gramaze') refresh(); },
       onError: cloudErr
     }));
   } catch (e) { cloud.on = false; console.warn(e); toast('Společnou sbírku se nepodařilo načíst'); refresh(); }
@@ -559,7 +595,7 @@ document.addEventListener('keydown', e => {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'recepty';
   if (h.startsWith('recept-')) { st.view = 'recept'; st.id = h.slice(7); }
-  else if (['recepty', 'oblubene', 'pridat', 'nakup', 'nastavenia'].includes(h)) { st.view = h; if (!['recepty', 'oblubene'].includes(h)) st.id = null; }
+  else if (['recepty', 'oblubene', 'pridat', 'nakup', 'nastavenia', 'gramaze'].includes(h)) { st.view = h; if (!['recepty', 'oblubene'].includes(h)) st.id = null; }
   closeCook(); render(); if (!desk()) scrollTop();
 }
 
